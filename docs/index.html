@@ -3,27 +3,198 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Robot Gesture Generation Across Morphologies</title>
+  <meta name="description" content="What makes a robot gesture recognizable? Explore Motion Programs and see the same gesture realized across robot morphologies.">
+  <meta name="theme-color" content="#ffffff">
+  <title>What Makes a Robot Gesture Recognizable?</title>
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <header>
-    <p class="eyebrow">Paper artifacts</p>
-    <h1>What Makes a Robot Gesture Recognizable?</h1>
-    <p class="lede">A compact gallery of generated motions, recognition results,
-      and morphology-conditioned rematerialization.</p>
-    <a class="button" href="https://github.com/seunbite/dev_robosuite/tree/codex/paper-release">Source and data</a>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="wordmark" href="#top">Motion Programs</a>
+    <nav aria-label="Main">
+      <a href="#method">Method</a>
+      <a href="#demos">Demos</a>
+      <a href="#results">Results</a>
+      <a href="https://github.com/seunbite/dev_robosuite">Code &amp; data</a>
+    </nav>
   </header>
-  <main>
-    <figure class="wide"><img src="assets/framework.png" alt="Motion Program framework"><figcaption>One symbolic program, embodiment-specific realization.</figcaption></figure>
-    <section class="grid">
-      <figure><img src="assets/human_llm_comparison.png" alt="Human and LLM comparison"><figcaption>Human and LLM-authored gestures on humanoid and Roomba bodies.</figcaption></figure>
-      <figure><img src="assets/rematerialization.png" alt="Rematerialization examples"><figcaption>Meaning is rematerialized when anatomical carriers disappear.</figcaption></figure>
-      <figure><img src="assets/human_recognition.png" alt="Human recognition results"><figcaption>Human recognition across authors and morphologies.</figcaption></figure>
-      <figure><img src="assets/nonanthropomorphic_transfer.png" alt="Transfer outcomes"><figcaption>Transfer outcomes on IIWA, Stretch, and Roomba.</figcaption></figure>
-      <figure><img src="assets/strategy.png" alt="Transfer strategies"><figcaption>Preservation, carrier transfer, and rematerialization strategies.</figcaption></figure>
+
+  <main id="main">
+    <section class="hero wrap" id="top" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">What Makes a Robot Gesture Recognizable?</h1>
+        <p class="lede">One grammar describes the evidence that carries a gesture’s meaning. Different robots express it with the parts they have.</p>
+      </div>
+      <div class="hero-stage" id="hero-stage">
+        <div class="program-card">
+          <div>
+            <p class="label">Motion Program</p>
+            <h2>Shake head “no”</h2>
+          </div>
+          <pre><code><span>pose</span>(head=center, torso=mid)
++ <span>move</span>(head, pan, [-25,25],
+  rep=3, spd=2.0, hold=0.1)</code></pre>
+        </div>
+
+        <svg class="branches" viewBox="0 0 900 38" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M450 0 V18 M150 38 V18 H750 V38 M450 18 V38" />
+          <path class="branch-trace" pathLength="1" d="M450 0 V18 M150 38 V18 H750 V38 M450 18 V38" />
+        </svg>
+
+        <div class="robot-grid">
+          <figure class="robot-card" style="--beat: 0">
+            <video id="hero-g1" muted playsinline preload="none" poster="assets/demos/g1-shake_head_no.webp" aria-label="Unitree G1 shakes its head in simulation">
+              <source src="assets/demos/g1-shake_head_no.mp4" type="video/mp4">
+            </video>
+            <figcaption><strong>Unitree G1</strong><span>Head pan</span></figcaption>
+          </figure>
+          <figure class="robot-card" style="--beat: 1">
+            <video id="hero-tiago" muted playsinline preload="none" poster="assets/demos/tiago-shake_head_no.webp" aria-label="TIAGo shakes its head in simulation">
+              <source src="assets/demos/tiago-shake_head_no.mp4" type="video/mp4">
+            </video>
+            <figcaption><strong>TIAGo</strong><span>Head pan</span></figcaption>
+          </figure>
+          <figure class="robot-card" style="--beat: 2">
+            <video id="hero-roomba" muted playsinline preload="none" poster="assets/demos/roomba-shake_head_no.webp" aria-label="Roomba turns its base from side to side in simulation">
+              <source src="assets/demos/roomba-shake_head_no.mp4" type="video/mp4">
+            </video>
+            <figcaption><strong>Roomba</strong><span>Base yaw</span></figcaption>
+          </figure>
+        </div>
+        <div class="stage-notes">
+          <p>G1 and TIAGo run the same head-pan program. Roomba carries the side-to-side motion through an in-place base turn.</p>
+          <button id="play-sequence" class="button" type="button" hidden>Play sequence</button>
+        </div>
+        <details class="source-detail">
+          <summary>Roomba’s adapted Motion Program</summary>
+          <pre><code>path(base, arc, r=0,
+  deg=±30, rep=3, spd=2.0)</code></pre>
+        </details>
+        <noscript><p>For playback, open the <a href="assets/demos/g1-shake_head_no.mp4">G1</a>, <a href="assets/demos/tiago-shake_head_no.mp4">TIAGo</a> or <a href="assets/demos/roomba-shake_head_no.mp4">Roomba</a> clip.</p></noscript>
+      </div>
+    </section>
+
+    <section class="paper-section wrap" id="method" aria-labelledby="method-title">
+      <div class="section-heading" data-reveal>
+        <p class="label">Method</p>
+        <h2 id="method-title">What needs to survive across bodies?</h2>
+        <p>Motion Programs specify orientation, body-relative location, and movement. The robot’s available parts determine where and how those cues can be expressed.</p>
+      </div>
+      <figure class="paper-figure" data-reveal style="--delay: 100ms">
+        <div class="method-flow" aria-label="Motion Program pipeline">
+          <div><span class="label">Intent</span><strong>“Come here”</strong><p>A cue to communicate.</p></div>
+          <div><span class="label">Motion Program</span><strong>Pose + movement + path</strong><p>Specify the visible evidence.</p></div>
+          <div><span class="label">Embodiment</span><strong>Wrist, arm, or base</strong><p>Choose a carrier the robot has.</p></div>
+        </div>
+        <figcaption>Authors use the same set of primitives across bodies. Each robot’s compiler converts its program into motion.</figcaption>
+      </figure>
+      <details class="source-detail" data-reveal>
+        <summary>Full framework diagram</summary>
+        <img src="assets/framework.png" alt="Paper diagram connecting gesture intent, body-specific motion spaces, and executable primitives" width="1012" height="381" loading="lazy">
+      </details>
+    </section>
+
+    <section class="paper-section wrap" id="demos" aria-labelledby="demos-title">
+      <div class="section-heading" data-reveal>
+        <p class="label">Simulation demos</p>
+        <h2 id="demos-title">See the same cue on different robots</h2>
+        <p>These clips replay the released, human-authored Motion Programs in simulation.</p>
+      </div>
+      <div class="demo-switch" role="group" aria-label="Choose a gesture" hidden>
+        <button class="button" type="button" data-demo="beckon" aria-controls="beckon" aria-pressed="true">Beckon</button>
+        <button class="button" type="button" data-demo="bird" aria-controls="bird" aria-pressed="false">Flying bird</button>
+      </div>
+      <div id="beckon" class="demo-panel" data-reveal style="--delay: 100ms">
+        <h3>Beckon “come here”</h3>
+        <div class="robot-grid">
+          <figure class="robot-card">
+            <video controls muted playsinline preload="none" poster="assets/demos/g1-beckon_come_here.webp" aria-label="Unitree G1 beckons in simulation"><source src="assets/demos/g1-beckon_come_here.mp4" type="video/mp4"></video>
+            <figcaption><strong>Unitree G1</strong><span>Repeats a wrist flick</span></figcaption>
+          </figure>
+          <figure class="robot-card">
+            <video controls muted playsinline preload="none" poster="assets/demos/stretch-beckon_come_here.webp" aria-label="Stretch beckons in simulation"><source src="assets/demos/stretch-beckon_come_here.mp4" type="video/mp4"></video>
+            <figcaption><strong>Stretch</strong><span>Backs up, then bends its arm</span></figcaption>
+          </figure>
+          <figure class="robot-card">
+            <video controls muted playsinline preload="none" poster="assets/demos/roomba-beckon_come_here.webp" aria-label="Roomba performs its version of beckoning in simulation"><source src="assets/demos/roomba-beckon_come_here.mp4" type="video/mp4"></video>
+            <figcaption><strong>Roomba</strong><span>Retreats, turns, then rocks its heading</span></figcaption>
+          </figure>
+        </div>
+      </div>
+      <div id="bird" class="demo-panel" data-reveal style="--delay: 100ms">
+        <h3>Depict a flying bird</h3>
+        <div class="robot-grid">
+          <figure class="robot-card">
+            <video controls muted playsinline preload="none" poster="assets/demos/g1-depict_flying_bird.webp" aria-label="Unitree G1 depicts a flying bird in simulation"><source src="assets/demos/g1-depict_flying_bird.mp4" type="video/mp4"></video>
+            <figcaption><strong>Unitree G1</strong><span>Flaps both arms</span></figcaption>
+          </figure>
+          <figure class="robot-card">
+            <video controls muted playsinline preload="none" poster="assets/demos/tiago-depict_flying_bird.webp" aria-label="TIAGo depicts a flying bird in simulation"><source src="assets/demos/tiago-depict_flying_bird.mp4" type="video/mp4"></video>
+            <figcaption><strong>TIAGo</strong><span>Flaps mirrored arms</span></figcaption>
+          </figure>
+          <figure class="robot-card">
+            <video controls muted playsinline preload="none" poster="assets/demos/roomba-depict_flying_bird.webp" aria-label="Roomba depicts flight through floor trajectories in simulation"><source src="assets/demos/roomba-depict_flying_bird.mp4" type="video/mp4"></video>
+            <figcaption><strong>Roomba</strong><span>Drives a straight segment between two loops</span></figcaption>
+          </figure>
+        </div>
+      </div>
+      <figure class="paper-figure" data-reveal style="--delay: 120ms">
+        <img src="assets/rematerialization.png" alt="Three ways to express a gesture on different hardware: carrier transfer, shape tracing, and additive movement" width="720" height="264" loading="lazy">
+        <figcaption>When a body lacks the original carrier, it can sometimes move a different joint, trace a shape, or add a motion to express the same cue.</figcaption>
+      </figure>
+    </section>
+
+    <section class="paper-section wrap" id="results" aria-labelledby="results-title">
+      <div class="section-heading" data-reveal>
+        <p class="label">Results</p>
+        <h2 id="results-title">Recognition depends on how the gesture is authored</h2>
+        <p>In the 30-cue recognition screen, human-authored programs were recognized more often than Gemini-authored programs across all five robots shown below.</p>
+      </div>
+      <figure class="paper-figure" data-reveal style="--delay: 100ms">
+        <img src="assets/recognition-30.svg" alt="Paired bar chart comparing recognition of human- and Gemini-authored gestures for all five robots. Exact values are available below." width="1512" height="662" loading="lazy">
+        <figcaption>Human and Gemini 2.5 Pro Motion Programs in the same 30-cue screen. The separate 90-cue four-alternative task uses a different protocol.</figcaption>
+        <details class="source-detail">
+          <summary>Recognition values by robot</summary>
+          <table>
+            <thead><tr><th scope="col">Robot</th><th scope="col">Human</th><th scope="col">Gemini</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Unitree G1</th><td>96.7%</td><td>63.3%</td></tr>
+              <tr><th scope="row">TIAGo</th><td>93.3%</td><td>60.0%</td></tr>
+              <tr><th scope="row">IIWA</th><td>90.0%</td><td>60.0%</td></tr>
+              <tr><th scope="row">Stretch</th><td>93.3%</td><td>56.7%</td></tr>
+              <tr><th scope="row">Roomba</th><td>90.0%</td><td>46.7%</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </figure>
+      <div class="figure-grid">
+        <figure class="paper-figure" data-reveal>
+          <img src="assets/human_llm_comparison.png" alt="Rendered trajectories of human- and LLM-authored gestures on G1 and Roomba" width="1040" height="894" loading="lazy">
+          <figcaption>Rendered examples compare human and model programs for the same cues on G1 and Roomba.</figcaption>
+        </figure>
+        <figure class="paper-figure" data-reveal style="--delay: 120ms">
+          <img src="assets/strategy.png" alt="Distribution of non-anthropomorphic gesture transfer strategies across robot bodies" width="1360" height="432" loading="lazy">
+          <figcaption>Transfer strategies differ by body as available motion carriers change.</figcaption>
+        </figure>
+      </div>
+      <details class="source-detail" data-reveal>
+        <summary>Additional experiment figures</summary>
+        <figure>
+          <img src="assets/nonanthropomorphic_transfer.png" alt="Non-anthropomorphic transfer outcomes for IIWA, Stretch, and Roomba" width="1360" height="800" loading="lazy">
+          <figcaption>Transfer outcomes on IIWA, Stretch, and Roomba.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/human_recognition.png" alt="Separate partial four-alternative human recognition study across five bodies" width="2146" height="821" loading="lazy">
+          <figcaption>Partial four-alternative recognition results. Response counts were unbalanced by authorship in this snapshot.</figcaption>
+        </figure>
+      </details>
     </section>
   </main>
-  <footer>Generated artifacts are derived from the versioned programs in <code>data/paper</code>.</footer>
+  <footer class="wrap site-footer">
+    <span>Motion Programs across robot morphologies</span>
+    <a href="https://github.com/seunbite/dev_robosuite/tree/master/data/paper">Programs &amp; evaluation data</a>
+  </footer>
 </body>
 </html>
