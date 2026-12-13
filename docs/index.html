@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="What makes a robot gesture recognizable? Explore Motion Programs and see the same gesture realized across robot morphologies.">
+  <meta name="description" content="Explore the final paper’s robot gesture results, watch failure cases, and edit and render a Roomba Motion Program in your browser.">
   <meta name="theme-color" content="#ffffff">
   <title>What Makes a Robot Gesture Recognizable?</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <script type="module" src="playground.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -16,7 +17,9 @@
     <nav aria-label="Main">
       <a href="#method">Method</a>
       <a href="#demos">Demos</a>
+      <a href="#failures">Failures</a>
       <a href="#results">Results</a>
+      <a href="#playground">Playground</a>
       <a href="https://github.com/seunbite/dev_robosuite">Code &amp; data</a>
     </nav>
   </header>
@@ -25,7 +28,9 @@
     <section class="hero wrap" id="top" aria-labelledby="page-title">
       <div class="hero-copy">
         <h1 id="page-title">What Makes a Robot Gesture Recognizable?</h1>
+        <p class="paper-subtitle">Gesture Generation Across Robot Morphologies</p>
         <p class="lede">One grammar describes the evidence that carries a gesture’s meaning. Different robots express it with the parts they have.</p>
+        <p class="hero-meta">50 gesture cues across eight robot morphologies</p>
       </div>
       <div class="hero-stage" id="hero-stage">
         <div class="program-card">
@@ -82,18 +87,17 @@
         <h2 id="method-title">What needs to survive across bodies?</h2>
         <p>Motion Programs specify orientation, body-relative location, and movement. The robot’s available parts determine where and how those cues can be expressed.</p>
       </div>
-      <figure class="paper-figure" data-reveal style="--delay: 100ms">
-        <div class="method-flow" aria-label="Motion Program pipeline">
-          <div><span class="label">Intent</span><strong>“Come here”</strong><p>A cue to communicate.</p></div>
-          <div><span class="label">Motion Program</span><strong>Pose + movement + path</strong><p>Specify the visible evidence.</p></div>
-          <div><span class="label">Embodiment</span><strong>Wrist, arm, or base</strong><p>Choose a carrier the robot has.</p></div>
-        </div>
-        <figcaption>Authors use the same set of primitives across bodies. Each robot’s compiler converts its program into motion.</figcaption>
-      </figure>
-      <details class="source-detail" data-reveal>
-        <summary>Full framework diagram</summary>
-        <img src="assets/framework.png" alt="Paper diagram connecting gesture intent, body-specific motion spaces, and executable primitives" width="1012" height="381" loading="lazy">
-      </details>
+      <div class="figure-grid">
+        <figure class="paper-figure" data-reveal>
+          <img src="assets/final-paper/figure-2.webp" alt="Overlapping orientation, location and movement attributes for gestures such as air quotes and stopping" width="1300" height="784" loading="lazy">
+          <figcaption><strong>Figure 2.</strong> Which attributes matter depends on the cue.</figcaption>
+        </figure>
+        <figure class="paper-figure" data-reveal style="--delay: 100ms">
+          <img src="assets/final-paper/figure-3.webp" alt="Orientation, location and movement examples for beckon on G1, flying bird on TIAGo and high five on IIWA" width="1040" height="894" loading="lazy">
+          <figcaption><strong>Figure 3.</strong> Pose, movement and path primitives turn those attributes into executable instructions.</figcaption>
+        </figure>
+      </div>
+      <p class="section-note" data-reveal>For each cue and robot, the model receives the cue, a schema of the body’s available attributes, and five human-written examples. All 250 generations in the five-robot set passed the parser. The recognition study separately tests whether the motion communicated the intended cue.</p>
     </section>
 
     <section class="paper-section wrap" id="demos" aria-labelledby="demos-title">
@@ -140,56 +144,146 @@
           </figure>
         </div>
       </div>
-      <figure class="paper-figure" data-reveal style="--delay: 120ms">
-        <img src="assets/rematerialization.png" alt="Three ways to express a gesture on different hardware: carrier transfer, shape tracing, and additive movement" width="720" height="264" loading="lazy">
-        <figcaption>When a body lacks the original carrier, it can sometimes move a different joint, trace a shape, or add a motion to express the same cue.</figcaption>
+      <figure class="paper-figure figure-medium" data-reveal style="--delay: 120ms">
+        <img src="assets/final-paper/figure-1.webp" alt="Human- and LLM-authored pat stomach, beckon and flying bird gestures on G1 and Roomba" width="1040" height="894" loading="lazy">
+        <figcaption><strong>Figure 1.</strong> On Roomba, human authors often rebuild a cue with new combinations of base motion. The LLM tends to reuse a simpler motion.</figcaption>
       </figure>
+    </section>
+
+    <section class="paper-section wrap" id="failures" aria-labelledby="failures-title">
+      <div class="section-heading" data-reveal>
+        <p class="label">Failure cases</p>
+        <h2 id="failures-title">A program can run and still miss the gesture</h2>
+        <p>On human-like bodies, small geometric choices change the meaning. On simpler bodies, several different cues can turn into nearly the same motion.</p>
+      </div>
+      <div class="failure-grid">
+        <article class="failure-case" data-reveal>
+          <p class="label">Orientation · TIAGo</p>
+          <h3>Cover a yawn</h3>
+          <p>Gemini points the hand forward. The tip needs to point up or inward for the hand to cover the face.</p>
+          <div class="failure-pair">
+            <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/tiago-human-yawn.webp" aria-label="Human-authored yawn on TIAGo"><source src="assets/failures/tiago-human-yawn.mp4" type="video/mp4"></video><figcaption>Human · <code>dir=in</code></figcaption></figure>
+            <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/tiago-gemini-yawn.webp" aria-label="Gemini-authored yawn on TIAGo"><source src="assets/failures/tiago-gemini-yawn.mp4" type="video/mp4"></video><figcaption>Gemini · <code>dir=front</code></figcaption></figure>
+          </div>
+        </article>
+        <article class="failure-case" data-reveal style="--delay: 110ms">
+          <p class="label">Orientation · Unitree G1</p>
+          <h3>Pat the stomach</h3>
+          <p>The stomach is the target. Gemini uses that relation as the hand’s orientation and points the hand backward.</p>
+          <div class="failure-pair">
+            <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/g1-human-pat.webp" aria-label="Human-authored stomach pat on G1"><source src="assets/failures/g1-human-pat.mp4" type="video/mp4"></video><figcaption>Human · <code>dir=in</code></figcaption></figure>
+            <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/g1-gemini-pat.webp" aria-label="Gemini-authored stomach pat on G1"><source src="assets/failures/g1-gemini-pat.mp4" type="video/mp4"></video><figcaption>Gemini · <code>dir=back</code></figcaption></figure>
+          </div>
+        </article>
+      </div>
+      <article class="failure-case" data-reveal>
+        <p class="label">Loss of contrast · Roomba</p>
+        <h3>Four cues, four forward drives</h3>
+        <p>34 of 50 LLM-authored programs used fore–aft translation. Of those, 21 added no rotation, arc, or lateral movement. Compare these four programs from the released dataset.</p>
+        <div class="failure-reel">
+          <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/roomba-point.webp" aria-label="Roomba point at you"><source src="assets/failures/roomba-point.mp4" type="video/mp4"></video><figcaption>Point at you</figcaption></figure>
+          <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/roomba-salute.webp" aria-label="Roomba salute"><source src="assets/failures/roomba-salute.mp4" type="video/mp4"></video><figcaption>Salute</figcaption></figure>
+          <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/roomba-highfive.webp" aria-label="Roomba high five invitation"><source src="assets/failures/roomba-highfive.mp4" type="video/mp4"></video><figcaption>Invite a high five</figcaption></figure>
+          <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/roomba-stretch.webp" aria-label="Roomba stretch arms up"><source src="assets/failures/roomba-stretch.mp4" type="video/mp4"></video><figcaption>Stretch arms up</figcaption></figure>
+        </div>
+      </article>
+      <div class="failure-grid">
+        <article class="failure-case" data-reveal>
+          <p class="label">Loss of contrast · TrilegCrown</p>
+          <h3>A single leg stands in for three cues</h3>
+          <p>Pointing at someone, saluting, and flexing a bicep all become a front-leg presentation. “Yes” and “no” both become base yaw, differing only in amplitude (±12° and ±25°).</p>
+        </article>
+        <article class="failure-case" data-reveal style="--delay: 110ms">
+          <p class="label">Missing motion · SpineCrab</p>
+          <h3>Visor search without the raised carrier</h3>
+          <p>The familiar gesture raises a hand to eye level. The generated program leaves the pincers still, omitting that part of the cue.</p>
+        </article>
+      </div>
     </section>
 
     <section class="paper-section wrap" id="results" aria-labelledby="results-title">
       <div class="section-heading" data-reveal>
         <p class="label">Results</p>
-        <h2 id="results-title">Recognition depends on how the gesture is authored</h2>
-        <p>In the 30-cue recognition screen, human-authored programs were recognized more often than Gemini-authored programs across all five robots shown below.</p>
+        <h2 id="results-title">Which gestures could people recognize?</h2>
+        <p>Three participants completed 165 hard-negative four-alternative trials across five robots. Human-authored motions scored higher on G1, TIAGo, IIWA and Roomba. On Stretch, the two results were close.</p>
       </div>
       <figure class="paper-figure" data-reveal style="--delay: 100ms">
-        <img src="assets/recognition-30.svg" alt="Paired bar chart comparing recognition of human- and Gemini-authored gestures for all five robots. Exact values are available below." width="1512" height="662" loading="lazy">
-        <figcaption>Human and Gemini 2.5 Pro Motion Programs in the same 30-cue screen. The separate 90-cue four-alternative task uses a different protocol.</figcaption>
+        <img src="assets/final-paper/figure-4.png" alt="Four-choice recognition by robot and authorship, with a 25% chance baseline. Exact values are available below." width="770" height="296" loading="lazy">
+        <figcaption><strong>Figure 4.</strong> Each robot had 18 human-authored and 15 LLM-authored trials. Only LLM-authored Roomba fell below the 25% chance baseline.</figcaption>
         <details class="source-detail">
           <summary>Recognition values by robot</summary>
           <table>
             <thead><tr><th scope="col">Robot</th><th scope="col">Human</th><th scope="col">Gemini</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Unitree G1</th><td>96.7%</td><td>63.3%</td></tr>
-              <tr><th scope="row">TIAGo</th><td>93.3%</td><td>60.0%</td></tr>
-              <tr><th scope="row">IIWA</th><td>90.0%</td><td>60.0%</td></tr>
-              <tr><th scope="row">Stretch</th><td>93.3%</td><td>56.7%</td></tr>
-              <tr><th scope="row">Roomba</th><td>90.0%</td><td>46.7%</td></tr>
+              <tr><th scope="row">Unitree G1</th><td>61.1%</td><td>46.7%</td></tr>
+              <tr><th scope="row">TIAGo</th><td>66.7%</td><td>53.3%</td></tr>
+              <tr><th scope="row">IIWA</th><td>50.0%</td><td>40.0%</td></tr>
+              <tr><th scope="row">Stretch</th><td>44.4%</td><td>46.7%</td></tr>
+              <tr><th scope="row">Roomba</th><td>38.9%</td><td>13.3%</td></tr>
             </tbody>
           </table>
         </details>
       </figure>
-      <div class="figure-grid">
-        <figure class="paper-figure" data-reveal>
-          <img src="assets/human_llm_comparison.png" alt="Rendered trajectories of human- and LLM-authored gestures on G1 and Roomba" width="1040" height="894" loading="lazy">
-          <figcaption>Rendered examples compare human and model programs for the same cues on G1 and Roomba.</figcaption>
-        </figure>
-        <figure class="paper-figure" data-reveal style="--delay: 120ms">
-          <img src="assets/strategy.png" alt="Distribution of non-anthropomorphic gesture transfer strategies across robot bodies" width="1360" height="432" loading="lazy">
-          <figcaption>Transfer strategies differ by body as available motion carriers change.</figcaption>
+      <figure class="paper-figure" data-reveal style="--delay: 120ms">
+        <img src="assets/final-paper/figure-5.webp" alt="Examples of generated gestures on five catalog robots and PaddleClaw, TrilegCrown and SpineCrab" width="1674" height="776" loading="lazy">
+        <figcaption><strong>Figure 5.</strong> The same grammar also describes unfamiliar motion carriers, including TrilegCrown’s legs and SpineCrab’s collar. The recognition percentages above cover the five catalog robots.</figcaption>
+      </figure>
+    </section>
+    <section class="paper-section wrap" id="playground" aria-labelledby="playground-title">
+      <div class="section-heading" data-reveal>
+        <p class="label">Interactive demo</p>
+        <h2 id="playground-title">Write a gesture and see what it does</h2>
+        <p>Request a Roomba gesture, edit its Motion Program, then replay the resulting path. The top-down preview runs in your browser.</p>
+      </div>
+      <div class="playground-grid" data-reveal>
+        <div class="playground-editor">
+          <form id="generate-form">
+            <label for="gesture-request">Describe the gesture</label>
+            <div class="input-action">
+              <input id="gesture-request" maxlength="280" placeholder="Shake no twice, then back away" autocomplete="off" required>
+              <button type="submit" class="button" id="generate" disabled>Generate with AI</button>
+            </div>
+          </form>
+          <p class="playground-muted" id="ai-status" role="status">Example programs and manual editing work in any modern browser. AI generation requires Chrome’s on-device model or a configured generation service.</p>
+          <div class="example-buttons" aria-label="Load a released example">
+            <button class="button" type="button" data-example="shake">Shake no</button>
+            <button class="button" type="button" data-example="beckon">Beckon</button>
+            <button class="button" type="button" data-example="bird">Flying bird</button>
+          </div>
+          <label for="program">Motion Program</label>
+          <textarea id="program" spellcheck="false" rows="5" maxlength="1400" aria-describedby="program-help">path(base, arc, r=0, deg=±30, rep=3, spd=2.0)</textarea>
+          <p id="program-help" class="playground-muted">Use <code>pose(dir=front)</code>, <code>path(base, line, x=…)</code>, <code>path(base, arc, r=…, deg=…)</code> and <code>hold(t=…)</code>.</p>
+          <div class="example-buttons" aria-label="Edit the motion parameters">
+            <button class="button primary-button" type="button" id="render-program">Render &amp; play</button>
+            <button class="button" type="button" data-style="faster">Faster</button>
+            <button class="button" type="button" data-style="angrier">Sharper / angrier</button>
+          </div>
+          <form id="revise-form">
+            <label for="revision-request">Ask for a change</label>
+            <div class="input-action">
+              <input id="revision-request" maxlength="280" placeholder="Make it faster, with a shorter pause" autocomplete="off" required>
+              <button type="submit" class="button" id="revise" disabled>Apply request</button>
+            </div>
+          </form>
+          <p class="playground-muted">“Angrier” increases motion amplitude and speed and shortens pauses. It’s an expressive preset, separate from the paper’s recognition study.</p>
+          <p id="program-status" class="playground-status" role="status" aria-live="polite"></p>
+        </div>
+        <figure class="playground-preview">
+          <svg id="motion-preview" viewBox="0 0 420 300" role="img" aria-label="Top-down kinematic preview of a Roomba trajectory">
+            <defs><pattern id="motion-grid" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M21 0H0V21" fill="none" stroke="#dbe5f0" /></pattern></defs>
+            <rect width="420" height="300" fill="url(#motion-grid)" />
+            <path id="motion-trail" fill="none" stroke="#2167bf" stroke-width="2.5" stroke-linecap="round" />
+            <circle id="motion-start" r="4" fill="#2167bf" />
+            <g id="motion-robot" transform="translate(210 150)">
+              <circle r="17" fill="#162d45" stroke="white" stroke-width="2" />
+              <path d="M3 -5L12 0L3 5Z" fill="#8ddaff" />
+            </g>
+          </svg>
+          <input id="motion-scrubber" type="range" min="0" max="1000" value="0" aria-label="Preview time">
+          <figcaption>Roomba · 2D kinematic preview. The arrow on the robot shows its heading.</figcaption>
         </figure>
       </div>
-      <details class="source-detail" data-reveal>
-        <summary>Additional experiment figures</summary>
-        <figure>
-          <img src="assets/nonanthropomorphic_transfer.png" alt="Non-anthropomorphic transfer outcomes for IIWA, Stretch, and Roomba" width="1360" height="800" loading="lazy">
-          <figcaption>Transfer outcomes on IIWA, Stretch, and Roomba.</figcaption>
-        </figure>
-        <figure>
-          <img src="assets/human_recognition.png" alt="Separate partial four-alternative human recognition study across five bodies" width="2146" height="821" loading="lazy">
-          <figcaption>Partial four-alternative recognition results. Response counts were unbalanced by authorship in this snapshot.</figcaption>
-        </figure>
-      </details>
+      <noscript><p>The playground requires JavaScript. The paper figures and recorded demonstrations are available above.</p></noscript>
     </section>
   </main>
   <footer class="wrap site-footer">

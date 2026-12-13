@@ -9,7 +9,10 @@ Roomba, and three synthetic morphologies (PaddleClaw, TrilegCrown, SpineCrab).
 
 [View the generated-results gallery](https://seunbite.github.io/dev_robosuite/)
 
-![Human and LLM programs across bodies](docs/assets/human_llm_comparison.png)
+![Human and LLM programs across bodies](docs/assets/final-paper/figure-1.webp)
+
+The project site includes a browser-based Roomba playground. See
+[playground setup](web/generation/README.md) for the optional public AI service.
 
 ## Quick start
 
