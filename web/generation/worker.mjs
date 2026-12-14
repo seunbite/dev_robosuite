@@ -1,4 +1,5 @@
-import { INSTRUCTIONS, parseProgram, PROGRAM_SCHEMA, trajectory } from "../../docs/motion-preview.mjs";
+import { PROGRAM_SCHEMA } from "../../docs/motion-preview.mjs";
+import { compilePreview, instructionsFor, ROBOTS } from "../../docs/robot-program.mjs";
 
 const headersFor = (origin) => ({
   "Access-Control-Allow-Origin": origin,
@@ -44,7 +45,10 @@ export default {
       input = await readBody(request);
       if (typeof input?.request !== "string" || !input.request.trim() || input.request.length > 280) throw new Error();
       if (typeof input.previous !== "string" || input.previous.length > 1400) throw new Error();
-      if (input.previous) trajectory(parseProgram(input.previous));
+      const robot = input.robot ?? "roomba";
+      if (typeof robot !== "string" || !Object.hasOwn(ROBOTS, robot)) throw new Error();
+      input = { request: input.request.trim(), previous: input.previous, robot };
+      if (input.previous) compilePreview(input.previous, robot);
     } catch {
       return reply("Enter a gesture of up to 280 characters and a valid program for revisions.", 400);
     }
@@ -60,7 +64,7 @@ export default {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: INSTRUCTIONS }] },
+          systemInstruction: { parts: [{ text: instructionsFor(input.robot) }] },
           contents: [{ role: "user", parts: [{ text: JSON.stringify(input) }] }],
           generationConfig: { responseMimeType: "application/json", responseJsonSchema: PROGRAM_SCHEMA, maxOutputTokens: 800 },
         }),
@@ -71,7 +75,7 @@ export default {
       const response = await upstream.json();
       const output = response.candidates?.[0]?.content?.parts?.filter((p) => !p.thought).map((p) => p.text).join("");
       const result = JSON.parse(output || "{}");
-      trajectory(parseProgram(result.program));
+      compilePreview(result.program, input.robot);
       return Response.json({ program: result.program }, { headers });
     } catch {
       return reply("The model timed out or returned a program this preview cannot render. Try a shorter request.", 502);

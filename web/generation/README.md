@@ -1,6 +1,8 @@
 # Motion Program playground
 
-GitHub Pages serves the editor and recorded paper demos. A small JavaScript parser renders a bounded Roomba motion subset as an SVG trajectory. Replay, editing and the speed/style presets run on the visitor’s device. The diagram visualizes approximate kinematics and timing. Paper simulations use the repository’s MuJoCo renderers.
+GitHub Pages serves the editor and recorded paper demos. G1, TIAGo, IIWA, Stretch and Roomba programs use a bounded subset of the Motion Program grammar. Replay, editing and speed/style presets run in the browser. The SVG preview is schematic and the original Beckon simulations use the repository’s MuJoCo renderers.
+
+The example menu contains 15 entries shared by the 100-cue pilot inventory and the released human-authored paper dataset. Rebuild the exact sources and cue descriptions with `node web/generation/build-examples.mjs`.
 
 Supported versions of Chrome can generate and revise programs using the [Prompt API](https://developer.chrome.com/docs/ai/prompt-api). Availability depends on device support and a one-time model download. Offline examples and parameter presets are always available.
 

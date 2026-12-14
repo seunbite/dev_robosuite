@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore the final paper’s robot gesture results, watch failure cases, and edit and render a Roomba Motion Program in your browser.">
+  <meta name="description" content="Explore the paper’s robot gesture results, watch failure cases, and edit Motion Programs for five robots in your browser.">
   <meta name="theme-color" content="#ffffff">
   <title>What Makes a Robot Gesture Recognizable?</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
   <script type="module" src="playground.mjs"></script>
+  <script type="module" src="paper-visuals.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -87,7 +88,45 @@
         <h2 id="method-title">What needs to survive across bodies?</h2>
         <p>Motion Programs specify orientation, body-relative location, and movement. The robot’s available parts determine where and how those cues can be expressed.</p>
       </div>
-      <div class="figure-grid">
+      <div id="attribute-story" class="attribute-story" data-reveal>
+        <div class="attribute-controls" role="group" aria-label="Choose which gesture attributes to show">
+          <button class="button" type="button" data-attribute-step="1" aria-pressed="false">Orientation</button>
+          <button class="button" type="button" data-attribute-step="2" aria-pressed="false">+ Location</button>
+          <button class="button" type="button" data-attribute-step="3" aria-pressed="true">+ Movement</button>
+          <button class="button" type="button" id="replay-attributes">Replay</button>
+        </div>
+        <div class="attribute-grid">
+          <div class="venn-board" data-step="3">
+            <svg class="venn-sets" viewBox="0 0 500 329" aria-label="Three overlapping gesture attributes">
+              <ellipse data-layer="1" cx="183" cy="126" rx="148" ry="103" fill="#cde4ff" stroke="#2167bf" />
+              <ellipse data-layer="2" cx="315" cy="126" rx="148" ry="103" fill="#e7ddfa" stroke="#7753a5" />
+              <ellipse data-layer="3" cx="250" cy="216" rx="149" ry="102" fill="#cfece6" stroke="#247967" />
+              <text data-layer="1" x="141" y="62" fill="#1c558e">Orientation</text>
+              <text data-layer="2" x="359" y="62" fill="#684587">Location</text>
+              <text data-layer="3" x="250" y="289" fill="#1a6556">Movement</text>
+            </svg>
+            <button type="button" data-layer="1" data-gesture="point_you" style="--px:24%;--py:34%">Point at you</button>
+            <button type="button" data-layer="2" data-gesture="facepalm" style="--px:76%;--py:34%">Facepalm</button>
+            <button type="button" data-layer="2" data-gesture="stop_palm_out" style="--px:50%;--py:22%">Stop</button>
+            <button type="button" data-layer="3" data-gesture="air_quotes" style="--px:50%;--py:43%">Air quotes</button>
+            <button type="button" data-layer="3" data-gesture="fist_pump" style="--px:34%;--py:58%">Fist pump</button>
+            <button type="button" data-layer="3" data-gesture="rub_eye_tired" style="--px:66%;--py:58%">Rub an eye</button>
+            <button type="button" data-layer="3" data-gesture="nod_yes" style="--px:50%;--py:77%">Nod yes</button>
+          </div>
+          <figure class="attribute-example">
+            <video id="attribute-video" controls muted playsinline preload="none" poster="assets/attributes/air_quotes.webp" src="assets/attributes/air_quotes.mp4" aria-label="Unitree G1 gesture in MuJoCo"></video>
+            <figcaption>
+              <div class="label" id="attribute-label">Orientation · Location · Movement</div>
+              <h3 id="attribute-name">Air quotes</h3>
+              <p id="attribute-caption">Hand orientation, upper-body placement and repeated motion all contribute to this cue.</p>
+            </figcaption>
+          </figure>
+        </div>
+        <p class="section-note">Choose a gesture to see its Motion Program rendered on G1. The sets show which attributes matter most for recognition.</p>
+      </div>
+      <details class="source-detail" data-reveal>
+        <summary>Figures 2 and 3 from the paper</summary>
+        <div class="figure-grid">
         <figure class="paper-figure" data-reveal>
           <img src="assets/final-paper/figure-2.webp" alt="Overlapping orientation, location and movement attributes for gestures such as air quotes and stopping" width="1300" height="784" loading="lazy">
           <figcaption><strong>Figure 2.</strong> Which attributes matter depends on the cue.</figcaption>
@@ -96,7 +135,8 @@
           <img src="assets/final-paper/figure-3.webp" alt="Orientation, location and movement examples for beckon on G1, flying bird on TIAGo and high five on IIWA" width="1040" height="894" loading="lazy">
           <figcaption><strong>Figure 3.</strong> Pose, movement and path primitives turn those attributes into executable instructions.</figcaption>
         </figure>
-      </div>
+        </div>
+      </details>
       <p class="section-note" data-reveal>For each cue and robot, the model receives the cue, a schema of the body’s available attributes, and five human-written examples. All 250 generations in the five-robot set passed the parser. The recognition study separately tests whether the motion communicated the intended cue.</p>
     </section>
 
@@ -111,11 +151,22 @@
         <button class="button" type="button" data-demo="bird" aria-controls="bird" aria-pressed="false">Flying bird</button>
       </div>
       <div id="beckon" class="demo-panel" data-reveal style="--delay: 100ms">
-        <h3>Beckon “come here”</h3>
-        <div class="robot-grid">
+        <div class="demo-heading">
+          <h3>Beckon “come here”</h3>
+          <button class="button" type="button" data-play-videos="Play all five" hidden>Play all five</button>
+        </div>
+        <div class="robot-grid five-robot-grid">
           <figure class="robot-card">
             <video controls muted playsinline preload="none" poster="assets/demos/g1-beckon_come_here.webp" aria-label="Unitree G1 beckons in simulation"><source src="assets/demos/g1-beckon_come_here.mp4" type="video/mp4"></video>
             <figcaption><strong>Unitree G1</strong><span>Repeats a wrist flick</span></figcaption>
+          </figure>
+          <figure class="robot-card">
+            <video controls muted playsinline preload="none" poster="assets/demos/tiago-beckon_come_here.webp" aria-label="TIAGo beckons in simulation"><source src="assets/demos/tiago-beckon_come_here.mp4" type="video/mp4"></video>
+            <figcaption><strong>TIAGo</strong><span>Turns its wrist back and forth</span></figcaption>
+          </figure>
+          <figure class="robot-card">
+            <video controls muted playsinline preload="none" poster="assets/demos/iiwa-beckon_come_here.webp" aria-label="KUKA IIWA beckons in simulation"><source src="assets/demos/iiwa-beckon_come_here.mp4" type="video/mp4"></video>
+            <figcaption><strong>KUKA IIWA</strong><span>Rocks its arm from the shoulder</span></figcaption>
           </figure>
           <figure class="robot-card">
             <video controls muted playsinline preload="none" poster="assets/demos/stretch-beckon_come_here.webp" aria-label="Stretch beckons in simulation"><source src="assets/demos/stretch-beckon_come_here.mp4" type="video/mp4"></video>
@@ -180,6 +231,7 @@
         <p class="label">Loss of contrast · Roomba</p>
         <h3>Four cues, four forward drives</h3>
         <p>34 of 50 LLM-authored programs used fore–aft translation. Of those, 21 added no rotation, arc, or lateral movement. Compare these four programs from the released dataset.</p>
+        <button type="button" class="button compare-failures" data-play-videos="Play all four" hidden>Play all four</button>
         <div class="failure-reel">
           <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/roomba-point.webp" aria-label="Roomba point at you"><source src="assets/failures/roomba-point.mp4" type="video/mp4"></video><figcaption>Point at you</figcaption></figure>
           <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/roomba-salute.webp" aria-label="Roomba salute"><source src="assets/failures/roomba-salute.mp4" type="video/mp4"></video><figcaption>Salute</figcaption></figure>
@@ -208,11 +260,18 @@
         <p>Three participants completed 165 hard-negative four-alternative trials across five robots. Human-authored motions scored higher on G1, TIAGo, IIWA and Roomba. On Stretch, the two results were close.</p>
       </div>
       <figure class="paper-figure" data-reveal style="--delay: 100ms">
-        <img src="assets/final-paper/figure-4.png" alt="Four-choice recognition by robot and authorship, with a 25% chance baseline. Exact values are available below." width="770" height="296" loading="lazy">
-        <figcaption><strong>Figure 4.</strong> Each robot had 18 human-authored and 15 LLM-authored trials. Only LLM-authored Roomba fell below the 25% chance baseline.</figcaption>
+        <div id="recognition-story" class="recognition-story" hidden>
+          <div class="recognition-key"><span class="legend-human">Human-authored</span><span class="legend-llm">LLM-authored</span><span>┊ 25% chance</span></div>
+          <ol id="recognition-bars" aria-label="Recognition from human- and Gemini-authored motions"></ol>
+        </div>
+        <figcaption>Each robot had 18 human-authored and 15 LLM-authored trials. Only LLM-authored Roomba fell below the 25% chance baseline.</figcaption>
+        <details class="source-detail">
+          <summary>Figure 4 from the paper</summary>
+          <img src="assets/final-paper/figure-4.png" alt="Four-choice recognition by robot and authorship, with a 25% chance baseline" width="770" height="296" loading="lazy">
+        </details>
         <details class="source-detail">
           <summary>Recognition values by robot</summary>
-          <table>
+          <table id="recognition-values">
             <thead><tr><th scope="col">Robot</th><th scope="col">Human</th><th scope="col">Gemini</th></tr></thead>
             <tbody>
               <tr><th scope="row">Unitree G1</th><td>61.1%</td><td>46.7%</td></tr>
@@ -233,26 +292,36 @@
       <div class="section-heading" data-reveal>
         <p class="label">Interactive demo</p>
         <h2 id="playground-title">Write a gesture and see what it does</h2>
-        <p>Request a Roomba gesture, edit its Motion Program, then replay the resulting path. The top-down preview runs in your browser.</p>
+        <p>Start with a gesture from our 100-cue library. Switch robots to compare their authored programs, then edit the code and replay it in your browser.</p>
       </div>
       <div class="playground-grid" data-reveal>
         <div class="playground-editor">
+          <div class="playground-selectors">
+            <div>
+              <label for="robot-type">Robot</label>
+              <select id="robot-type">
+                <option value="humanoid">Unitree G1</option><option value="tiago">TIAGo</option>
+                <option value="single_arm">KUKA IIWA</option><option value="stretch">Hello Robot Stretch</option>
+                <option value="roomba">Roomba</option>
+              </select>
+            </div>
+            <div>
+              <label for="gesture-example">Gesture example</label>
+              <select id="gesture-example"></select>
+            </div>
+          </div>
           <form id="generate-form">
             <label for="gesture-request">Describe the gesture</label>
             <div class="input-action">
-              <input id="gesture-request" maxlength="280" placeholder="Shake no twice, then back away" autocomplete="off" required>
+              <input id="gesture-request" maxlength="280" placeholder="Beckon someone closer" autocomplete="off" required>
               <button type="submit" class="button" id="generate" disabled>Generate with AI</button>
             </div>
           </form>
           <p class="playground-muted" id="ai-status" role="status">Example programs and manual editing work in any modern browser. AI generation requires Chrome’s on-device model or a configured generation service.</p>
-          <div class="example-buttons" aria-label="Load a released example">
-            <button class="button" type="button" data-example="shake">Shake no</button>
-            <button class="button" type="button" data-example="beckon">Beckon</button>
-            <button class="button" type="button" data-example="bird">Flying bird</button>
-          </div>
           <label for="program">Motion Program</label>
-          <textarea id="program" spellcheck="false" rows="5" maxlength="1400" aria-describedby="program-help">path(base, arc, r=0, deg=±30, rep=3, spd=2.0)</textarea>
-          <p id="program-help" class="playground-muted">Use <code>pose(dir=front)</code>, <code>path(base, line, x=…)</code>, <code>path(base, arc, r=…, deg=…)</code> and <code>hold(t=…)</code>.</p>
+          <textarea id="program" spellcheck="false" rows="5" maxlength="1400" aria-describedby="program-help">pose(dir=front, grip=vert|palmin, z=80, x=60)
++ move(wrist, x, [-35,+35], rep=3, spd=3.5, hold=0.1)</textarea>
+          <p id="program-help" class="playground-muted">Edit the pose, stroke, path or timing, then select Render &amp; play. Switching the example or robot loads its original program.</p>
           <div class="example-buttons" aria-label="Edit the motion parameters">
             <button class="button primary-button" type="button" id="render-program">Render &amp; play</button>
             <button class="button" type="button" data-style="faster">Faster</button>
@@ -269,7 +338,7 @@
           <p id="program-status" class="playground-status" role="status" aria-live="polite"></p>
         </div>
         <figure class="playground-preview">
-          <svg id="motion-preview" viewBox="0 0 420 300" role="img" aria-label="Top-down kinematic preview of a Roomba trajectory">
+          <svg id="motion-preview" viewBox="0 0 420 300" role="img" aria-label="Schematic Motion Program preview">
             <defs><pattern id="motion-grid" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M21 0H0V21" fill="none" stroke="#dbe5f0" /></pattern></defs>
             <rect width="420" height="300" fill="url(#motion-grid)" />
             <path id="motion-trail" fill="none" stroke="#2167bf" stroke-width="2.5" stroke-linecap="round" />
@@ -280,7 +349,12 @@
             </g>
           </svg>
           <input id="motion-scrubber" type="range" min="0" max="1000" value="0" aria-label="Preview time">
-          <figcaption>Roomba · 2D kinematic preview. The arrow on the robot shows its heading.</figcaption>
+          <figcaption id="preview-caption">Schematic pose, carrier and motion</figcaption>
+          <p class="playground-muted">This live sketch illustrates program changes. Choose Beckon to compare it with the recorded simulation on any robot.</p>
+          <details id="recorded-example" class="source-detail" hidden>
+            <summary>Original Beckon simulation</summary>
+            <video controls muted playsinline preload="none" aria-label="Recorded MuJoCo render of the original Beckon program"></video>
+          </details>
         </figure>
       </div>
       <noscript><p>The playground requires JavaScript. The paper figures and recorded demonstrations are available above.</p></noscript>

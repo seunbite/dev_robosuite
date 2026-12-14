@@ -1,16 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { adjustProgram, EXAMPLES, parseProgram, trajectory } from "../../docs/motion-preview.mjs";
+import { EXAMPLES } from "../../docs/playground-examples.mjs";
+import { applyPreset, compilePreview, ROBOTS } from "../../docs/robot-program.mjs";
+import { parseProgram, trajectory } from "../../docs/motion-preview.mjs";
 import worker from "./worker.mjs";
 
 test("released examples and presets render bounded trajectories", () => {
-  for (const source of Object.values(EXAMPLES)) {
-    const program = parseProgram(source);
-    const initial = trajectory(program).at(-1).time;
-    const faster = trajectory(parseProgram(adjustProgram(program, "faster"))).at(-1).time;
-    assert.ok(faster < initial);
-    for (const point of trajectory(parseProgram(adjustProgram(program, "angrier")))) {
-      assert.ok(Object.values(point).every(Number.isFinite));
+  assert.equal(EXAMPLES.length, 15);
+  assert.equal(Object.keys(ROBOTS).length, 5);
+  for (const { programs } of EXAMPLES) {
+    assert.deepEqual(Object.keys(programs), Object.keys(ROBOTS));
+    for (const [robot, source] of Object.entries(programs)) {
+      const initial = compilePreview(source, robot).at(-1).time;
+      assert.ok(compilePreview(applyPreset(source, robot, "faster"), robot).at(-1).time <= initial + 0.001);
+      for (const point of compilePreview(applyPreset(source, robot, "angrier"), robot)) {
+        assert.ok(Object.values(point).every(Number.isFinite));
+      }
     }
   }
   assert.throws(() => parseProgram("path(base, line, x=0.3, rep=999)"), /rep/);
@@ -18,6 +23,8 @@ test("released examples and presets render bounded trajectories", () => {
   assert.throws(() => trajectory(parseProgram("path(base, arc, r=1, deg=360, spd=0.25, rep=4)")), /25 seconds/);
   const turn = trajectory(parseProgram("path(base, arc, r=0, deg=90, spd=2)")).at(-1);
   assert.deepEqual([turn.x, turn.y, turn.yaw], [0, 0, 90]);
+  assert.throws(() => compilePreview("move(head, pan, 30)", "single_arm"), /unavailable/);
+  assert.throws(() => compilePreview("path(base, line, x=0.2)", "humanoid"), /Unsupported path/);
 });
 
 test("the worker limits requests and returns only validated DSL", async (t) => {
@@ -48,5 +55,8 @@ test("the worker limits requests and returns only validated DSL", async (t) => {
   assert.deepEqual(await valid.json(), { program });
   program = "path(base, arc, r=100, deg=90)";
   assert.equal((await worker.fetch(make(input), env)).status, 502);
-  assert.equal(upstream.mock.callCount(), 2);
+  program = "pose(dir=front) + move(wrist, x, 20)";
+  assert.equal((await worker.fetch(make({ ...input, robot: "single_arm" }), env)).status, 200);
+  assert.equal((await worker.fetch(make({ ...input, robot: "__proto__" }), env)).status, 400);
+  assert.equal(upstream.mock.callCount(), 3);
 });

@@ -15,12 +15,6 @@ export const PROGRAM_SCHEMA = {
   type: "object", properties: { program: { type: "string" } }, required: ["program"],
 };
 
-export const EXAMPLES = {
-  shake: "path(base, arc, r=0, deg=±30, rep=3, spd=2.0)",
-  beckon: "path(base, line, x=-0.15, spd=3.0)\n+ path(base, arc, r=0, deg=90, spd=2.5)\n+ path(base, arc, r=0, deg=±15, rep=2, spd=2.0)",
-  bird: "path(base, arc, r=0.8, deg=360, rep=1, spd=2.5)\n+ path(base, line, x=+0.40, spd=2.5)\n+ path(base, arc, r=0.8, deg=360, rep=1, spd=2.5)",
-};
-
 const HEADINGS = { front: 0, back: 180, left: 90, right: -90 };
 const NUM = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
 const KEYS = {
@@ -38,12 +32,14 @@ function number(value, min, max, name) {
 }
 
 function span(value, max, name) {
+  value = value.replace(/°$/, "");
   if (value.startsWith("±")) {
     const a = number(value.slice(1), 0, max, name);
     return [-a, a];
   }
   if (value.startsWith("[") && value.endsWith("]")) {
     const entries = value.slice(1, -1).split(",").map((v) => v.trim());
+    if (entries.length === 1) return number(entries[0], -max, max, name);
     if (entries.length === 2) return entries.map((v) => number(v, -max, max, name));
   }
   return number(value, -max, max, name);
@@ -79,13 +75,13 @@ export function parseProgram(source) {
     }
     if (kind === "hold") return { kind, t: number(params.t ?? 1, 0, 3, "t") };
     const step = {
-      kind, spd: number(params.spd ?? 1, 0.25, 4, "spd"),
+      kind, spd: Math.max(0.25, number(params.spd ?? 1, 0.2, 4, "spd")),
       rep: number(params.rep ?? 1, 1, 4, "rep"), hold: number(params.hold ?? 0, 0, 3, "hold"),
     };
     if (!Number.isInteger(step.rep)) throw new Error("rep must be a whole number.");
     if (kind === "arc") {
       if (!params.r || !params.deg) throw new Error("An arc requires r and deg.");
-      return { ...step, r: number(params.r, 0, 1, "r"), deg: span(params.deg, 360, "deg") };
+      return { ...step, r: number(params.r, 0, 1, "r"), deg: span(params.deg, 720, "deg") };
     }
     if (!params.x && !params.y) throw new Error("A line requires x or y.");
     return { ...step, x: span(params.x ?? "0", 1, "x"), y: span(params.y ?? "0", 1, "y") };
@@ -169,7 +165,7 @@ export function adjustProgram(steps, style) {
     if (step.kind === "pose") return `pose(dir=${step.dir}, t=${pause(step.t)})`;
     const args = step.kind === "line"
       ? `x=${amplitude(step.x, 1)}, y=${amplitude(step.y, 1)}`
-      : `r=${step.r}, deg=${amplitude(step.deg, 360)}`;
+      : `r=${step.r}, deg=${amplitude(step.deg, 720)}`;
     const speed = round(Math.min(4, step.spd * (sharp ? 1.6 : 1.35)));
     return `path(base, ${step.kind}, ${args}, rep=${step.rep}, spd=${speed}, hold=${pause(step.hold)})`;
   }).join("\n+ ");
