@@ -4,6 +4,12 @@ GitHub Pages serves the editor and recorded paper demos. G1, TIAGo, IIWA, Stretc
 
 The example menu contains 15 entries shared by the 100-cue pilot inventory and the released human-authored paper dataset. Rebuild the exact sources and cue descriptions with `node web/generation/build-examples.mjs`.
 
+After changing the playground modules, rebuild the classic script so the demo also works when opening the HTML directly from disk.
+
+```sh
+deno bundle --format iife --platform browser docs/playground.mjs -o docs/playground.bundle.js
+```
+
 Supported versions of Chrome can generate and revise programs using the [Prompt API](https://developer.chrome.com/docs/ai/prompt-api). Availability depends on device support and a one-time model download. Offline examples and parameter presets are always available.
 
 ## Enable LLM generation across browsers

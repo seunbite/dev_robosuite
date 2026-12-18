@@ -28,13 +28,17 @@ function report(message, error = false) {
 }
 
 function seek(fraction) {
+  const position = poseAt(frames, fraction);
+  drawRobot($("motion-robot"), position, renderedRobot, project(position.x, position.y));
+}
+
+function poseAt(frames, fraction) {
   const t = frames.at(-1).time * fraction;
   const next = frames.findIndex((frame) => frame.time >= t);
   const b = frames[next < 0 ? frames.length - 1 : next];
   const a = frames[next < 0 ? frames.length - 2 : Math.max(0, next - 1)];
   const ratio = b.time === a.time ? 1 : (t - a.time) / (b.time - a.time);
-  const position = Object.fromEntries(Object.keys(b).map((key) => [key, a[key] + (b[key] - a[key]) * ratio]));
-  drawRobot($("motion-robot"), position, renderedRobot, project(position.x, position.y));
+  return Object.fromEntries(Object.keys(b).map((key) => [key, a[key] + (b[key] - a[key]) * ratio]));
 }
 
 function render(source, { play = true, updateEditor = false, message = "" } = {}) {
@@ -173,6 +177,7 @@ $("revise-form").addEventListener("submit", (event) => {
 });
 $("revise").disabled = false;
 $("render-program").addEventListener("click", () => render(editor.value));
+gestureSelect.replaceChildren();
 for (const cue of EXAMPLES) {
   const option = document.createElement("option");
   option.value = cue.id;
@@ -185,18 +190,14 @@ function loadExample() {
   const robot = robotSelect.value;
   $("gesture-request").value = cue.meaning;
   render(cue.programs[robot], { play: false, updateEditor: true });
-  const video = recorded.querySelector("video");
-  video.pause();
-  // Each body has a paper-rendered Beckon clip. Other cues use the same live editor.
+  const gif = recorded.querySelector("img");
   recorded.hidden = cue.id !== "beckon_come_here";
   recorded.open = false;
-  video.removeAttribute("src");
-  video.removeAttribute("poster");
+  gif.removeAttribute("src");
   if (!recorded.hidden) {
-    const asset = `assets/demos/${robotMediaName[robot]}-beckon_come_here`;
-    video.src = asset + ".mp4";
-    video.poster = asset + ".webp";
-  } else video.load();
+    gif.src = `assets/demos/${robotMediaName[robot]}-beckon_come_here.gif`;
+    gif.alt = `Original Beckon on ${ROBOTS[robot].name} rendered in MuJoCo`;
+  }
 }
 robotSelect.addEventListener("change", loadExample);
 gestureSelect.addEventListener("change", loadExample);
@@ -232,3 +233,68 @@ async function configureAI() {
   if (!aiMode) aiStatus.textContent = "AI generation is unavailable in this browser. Try an example, edit the program, or request “faster” or “angrier.”";
 }
 configureAI();
+
+const walkthrough = $("playground-walkthrough");
+const walkthroughSteps = [...$("walkthrough-steps").children];
+const walkthroughProgress = $("walkthrough-progress");
+const walkthroughSpeed = $("walkthrough-speed");
+const walkthroughRobot = $("walkthrough-body");
+const replayWalkthrough = $("replay-walkthrough");
+const originalBeckon = EXAMPLES.find((cue) => cue.id === "beckon_come_here").programs.humanoid;
+const fasterBeckon = applyPreset(originalBeckon, "humanoid", "faster");
+const originalFrames = compilePreview(originalBeckon, "humanoid");
+const fasterFrames = compilePreview(fasterBeckon, "humanoid");
+const fasterSpeed = fasterBeckon.match(/spd=([\d.]+)/)?.[1];
+let walkthroughFrame = 0;
+
+function showWalkthrough(step, frames, fraction, progress) {
+  walkthroughProgress.value = progress;
+  walkthroughSpeed.textContent = step === 0 ? "spd=3.5" : `spd=${fasterSpeed}`;
+  walkthroughSteps.forEach((item, index) => {
+    if (index === step) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  });
+  drawRobot(walkthroughRobot, poseAt(frames, fraction), "humanoid", [210, 216]);
+}
+
+function runWalkthrough() {
+  cancelAnimationFrame(walkthroughFrame);
+  if (reducedMotion.matches) {
+    showWalkthrough(2, fasterFrames, 0.65, 1);
+    return;
+  }
+  const firstLength = originalFrames.at(-1).time * 1000;
+  const revisedLength = fasterFrames.at(-1).time * 1000;
+  const editTime = 1800 + firstLength;
+  const revisedStart = editTime + 1350;
+  const complete = revisedStart + revisedLength + 450;
+  const start = performance.now();
+  let last = 0;
+  function tick(now) {
+    const elapsed = now - start;
+    if (now - last > 31 || elapsed >= complete) {
+      const step = elapsed < editTime ? 0 : elapsed < revisedStart ? 1 : 2;
+      const firstPose = Math.max(0, Math.min(1, (elapsed - 1000) / firstLength));
+      const nextPose = Math.max(0, Math.min(1, (elapsed - revisedStart) / revisedLength));
+      showWalkthrough(step, step === 0 ? originalFrames : fasterFrames, step === 0 ? firstPose : nextPose, Math.min(1, elapsed / complete));
+      last = now;
+    }
+    if (elapsed < complete) walkthroughFrame = requestAnimationFrame(tick);
+  }
+  walkthroughFrame = requestAnimationFrame(tick);
+}
+
+showWalkthrough(0, originalFrames, 0.4, 0);
+replayWalkthrough.hidden = false;
+replayWalkthrough.addEventListener("click", runWalkthrough);
+if (!reducedMotion.matches && "IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    runWalkthrough();
+  }, { threshold: 0.45 });
+  observer.observe(walkthrough);
+}
+reducedMotion.addEventListener("change", () => {
+  if (reducedMotion.matches) cancelAnimationFrame(walkthroughFrame);
+});

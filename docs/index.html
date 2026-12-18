@@ -8,40 +8,26 @@
   <title>What Makes a Robot Gesture Recognizable?</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
-  <script type="module" src="playground.mjs"></script>
-  <script type="module" src="paper-visuals.mjs"></script>
+  <script src="playground.bundle.js" defer></script>
+  <script src="paper-visuals.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header wrap">
-    <a class="wordmark" href="#top">Motion Programs</a>
-    <nav aria-label="Main">
-      <a href="#method">Method</a>
-      <a href="#demos">Demos</a>
-      <a href="#failures">Failures</a>
-      <a href="#results">Results</a>
-      <a href="#playground">Playground</a>
-      <a href="https://github.com/seunbite/dev_robosuite">Code &amp; data</a>
-    </nav>
-  </header>
 
   <main id="main">
     <section class="hero wrap" id="top" aria-labelledby="page-title">
       <div class="hero-copy">
         <h1 id="page-title">What Makes a Robot Gesture Recognizable?</h1>
         <p class="paper-subtitle">Gesture Generation Across Robot Morphologies</p>
+        <p class="conference">ICRA 2027 <span>(Under Review)</span></p>
+        <p class="paper-authors">Seungbeen Lee, Leena Mathur, Yonatan Bisk</p>
+        <p class="affiliation"><img src="assets/cmu-logo.png" width="240" height="240" alt=""> <span>Carnegie Mellon University</span></p>
         <p class="lede">One grammar describes the evidence that carries a gesture’s meaning. Different robots express it with the parts they have.</p>
         <p class="hero-meta">50 gesture cues across eight robot morphologies</p>
       </div>
       <div class="hero-stage" id="hero-stage">
         <div class="program-card">
-          <div>
-            <p class="label">Motion Program</p>
-            <h2>Shake head “no”</h2>
-          </div>
-          <pre><code><span>pose</span>(head=center, torso=mid)
-+ <span>move</span>(head, pan, [-25,25],
-  rep=3, spd=2.0, hold=0.1)</code></pre>
+          <h2>Shake head “no”</h2>
         </div>
 
         <svg class="branches" viewBox="0 0 900 38" preserveAspectRatio="none" aria-hidden="true">
@@ -51,34 +37,29 @@
 
         <div class="robot-grid">
           <figure class="robot-card" style="--beat: 0">
-            <video id="hero-g1" muted playsinline preload="none" poster="assets/demos/g1-shake_head_no.webp" aria-label="Unitree G1 shakes its head in simulation">
-              <source src="assets/demos/g1-shake_head_no.mp4" type="video/mp4">
-            </video>
+            <img class="clip" src="assets/demos/g1-shake_head_no.gif" alt="Unitree G1 shakes its head in simulation" fetchpriority="high">
             <figcaption><strong>Unitree G1</strong><span>Head pan</span></figcaption>
+            <pre class="hero-code"><code>pose(head=center, torso=mid)
++ move(head, pan, [-25,25],
+  rep=3, spd=2.0, hold=0.1)</code></pre>
           </figure>
           <figure class="robot-card" style="--beat: 1">
-            <video id="hero-tiago" muted playsinline preload="none" poster="assets/demos/tiago-shake_head_no.webp" aria-label="TIAGo shakes its head in simulation">
-              <source src="assets/demos/tiago-shake_head_no.mp4" type="video/mp4">
-            </video>
+            <img class="clip" src="assets/demos/tiago-shake_head_no.gif" alt="TIAGo shakes its head in simulation" fetchpriority="high">
             <figcaption><strong>TIAGo</strong><span>Head pan</span></figcaption>
+            <pre class="hero-code"><code>pose(head=center, torso=mid)
++ move(head, pan, [-25,25],
+  rep=3, spd=2.0, hold=0.1)</code></pre>
           </figure>
           <figure class="robot-card" style="--beat: 2">
-            <video id="hero-roomba" muted playsinline preload="none" poster="assets/demos/roomba-shake_head_no.webp" aria-label="Roomba turns its base from side to side in simulation">
-              <source src="assets/demos/roomba-shake_head_no.mp4" type="video/mp4">
-            </video>
+            <img class="clip" src="assets/demos/roomba-shake_head_no.gif" alt="Roomba turns its base from side to side in simulation" fetchpriority="high">
             <figcaption><strong>Roomba</strong><span>Base yaw</span></figcaption>
+            <pre class="hero-code"><code>path(base, arc, r=0,
+  deg=±30, rep=3, spd=2.0)</code></pre>
           </figure>
         </div>
         <div class="stage-notes">
           <p>G1 and TIAGo run the same head-pan program. Roomba carries the side-to-side motion through an in-place base turn.</p>
-          <button id="play-sequence" class="button" type="button" hidden>Play sequence</button>
         </div>
-        <details class="source-detail">
-          <summary>Roomba’s adapted Motion Program</summary>
-          <pre><code>path(base, arc, r=0,
-  deg=±30, rep=3, spd=2.0)</code></pre>
-        </details>
-        <noscript><p>For playback, open the <a href="assets/demos/g1-shake_head_no.mp4">G1</a>, <a href="assets/demos/tiago-shake_head_no.mp4">TIAGo</a> or <a href="assets/demos/roomba-shake_head_no.mp4">Roomba</a> clip.</p></noscript>
       </div>
     </section>
 
@@ -89,12 +70,6 @@
         <p>Motion Programs specify orientation, body-relative location, and movement. The robot’s available parts determine where and how those cues can be expressed.</p>
       </div>
       <div id="attribute-story" class="attribute-story" data-reveal>
-        <div class="attribute-controls" role="group" aria-label="Choose which gesture attributes to show">
-          <button class="button" type="button" data-attribute-step="1" aria-pressed="false">Orientation</button>
-          <button class="button" type="button" data-attribute-step="2" aria-pressed="false">+ Location</button>
-          <button class="button" type="button" data-attribute-step="3" aria-pressed="true">+ Movement</button>
-          <button class="button" type="button" id="replay-attributes">Replay</button>
-        </div>
         <div class="attribute-grid">
           <div class="venn-board" data-step="3">
             <svg class="venn-sets" viewBox="0 0 500 329" aria-label="Three overlapping gesture attributes">
@@ -113,16 +88,20 @@
             <button type="button" data-layer="3" data-gesture="rub_eye_tired" style="--px:66%;--py:58%">Rub an eye</button>
             <button type="button" data-layer="3" data-gesture="nod_yes" style="--px:50%;--py:77%">Nod yes</button>
           </div>
-          <figure class="attribute-example">
-            <video id="attribute-video" controls muted playsinline preload="none" poster="assets/attributes/air_quotes.webp" src="assets/attributes/air_quotes.mp4" aria-label="Unitree G1 gesture in MuJoCo"></video>
-            <figcaption>
-              <div class="label" id="attribute-label">Orientation · Location · Movement</div>
-              <h3 id="attribute-name">Air quotes</h3>
-              <p id="attribute-caption">Hand orientation, upper-body placement and repeated motion all contribute to this cue.</p>
-            </figcaption>
-          </figure>
+          <div class="attribute-example">
+            <p class="label" id="attribute-label">Orientation · Location · Movement</p>
+            <h3 id="attribute-name">Air quotes</h3>
+            <p id="attribute-caption" aria-live="polite">Both hands stay high and forward, palms down, with two repeated strokes. Only the tempo changes.</p>
+            <div class="attribute-pair">
+              <figure class="robot-card"><img class="clip" id="attribute-original" src="assets/attributes/air_quotes.gif" alt="Air quotes on G1" loading="lazy"><figcaption id="attribute-original-caption">Original program</figcaption></figure>
+              <figure class="robot-card"><img class="clip" id="attribute-variant" src="assets/attributes/air_quotes-variant.gif" alt="Air quotes variation on G1" loading="lazy"><figcaption id="attribute-variant-caption">Same cues, slower tempo</figcaption></figure>
+            </div>
+          </div>
         </div>
-        <p class="section-note">Choose a gesture to see its Motion Program rendered on G1. The sets show which attributes matter most for recognition.</p>
+        <div class="attribute-note">
+          <p class="section-note">Select a cue to compare its original G1 program with a hand-authored variation. These examples illustrate the paper’s attribute hypotheses.</p>
+          <button class="button" type="button" id="replay-attributes" hidden>Replay reveal</button>
+        </div>
       </div>
       <details class="source-detail" data-reveal>
         <summary>Figures 2 and 3 from the paper</summary>
@@ -144,61 +123,142 @@
       <div class="section-heading" data-reveal>
         <p class="label">Simulation demos</p>
         <h2 id="demos-title">See the same cue on different robots</h2>
-        <p>These clips replay the released, human-authored Motion Programs in simulation.</p>
-      </div>
-      <div class="demo-switch" role="group" aria-label="Choose a gesture" hidden>
-        <button class="button" type="button" data-demo="beckon" aria-controls="beckon" aria-pressed="true">Beckon</button>
-        <button class="button" type="button" data-demo="bird" aria-controls="bird" aria-pressed="false">Flying bird</button>
+        <p>These MuJoCo renders compare the released human-authored programs across five robots. TIAGo’s Beckon includes a new website variant.</p>
       </div>
       <div id="beckon" class="demo-panel" data-reveal style="--delay: 100ms">
         <div class="demo-heading">
           <h3>Beckon “come here”</h3>
-          <button class="button" type="button" data-play-videos="Play all five" hidden>Play all five</button>
         </div>
         <div class="robot-grid five-robot-grid">
           <figure class="robot-card">
-            <video controls muted playsinline preload="none" poster="assets/demos/g1-beckon_come_here.webp" aria-label="Unitree G1 beckons in simulation"><source src="assets/demos/g1-beckon_come_here.mp4" type="video/mp4"></video>
+            <img class="clip" src="assets/demos/g1-beckon_come_here.gif" alt="Unitree G1 beckons in simulation" loading="lazy">
             <figcaption><strong>Unitree G1</strong><span>Repeats a wrist flick</span></figcaption>
           </figure>
           <figure class="robot-card">
-            <video controls muted playsinline preload="none" poster="assets/demos/tiago-beckon_come_here.webp" aria-label="TIAGo beckons in simulation"><source src="assets/demos/tiago-beckon_come_here.mp4" type="video/mp4"></video>
-            <figcaption><strong>TIAGo</strong><span>Turns its wrist back and forth</span></figcaption>
+            <img class="clip" src="assets/demos/tiago-beckon_site.gif" alt="TIAGo beckons by drawing the gripper toward itself" loading="lazy">
+            <figcaption><strong>TIAGo</strong><span>Draws the gripper inward · website variant</span></figcaption>
           </figure>
           <figure class="robot-card">
-            <video controls muted playsinline preload="none" poster="assets/demos/iiwa-beckon_come_here.webp" aria-label="KUKA IIWA beckons in simulation"><source src="assets/demos/iiwa-beckon_come_here.mp4" type="video/mp4"></video>
+            <img class="clip" src="assets/demos/iiwa-beckon_come_here.gif" alt="KUKA IIWA beckons in simulation" loading="lazy">
             <figcaption><strong>KUKA IIWA</strong><span>Rocks its arm from the shoulder</span></figcaption>
           </figure>
           <figure class="robot-card">
-            <video controls muted playsinline preload="none" poster="assets/demos/stretch-beckon_come_here.webp" aria-label="Stretch beckons in simulation"><source src="assets/demos/stretch-beckon_come_here.mp4" type="video/mp4"></video>
+            <img class="clip" src="assets/demos/stretch-beckon_come_here.gif" alt="Stretch beckons in simulation" loading="lazy">
             <figcaption><strong>Stretch</strong><span>Backs up, then bends its arm</span></figcaption>
           </figure>
           <figure class="robot-card">
-            <video controls muted playsinline preload="none" poster="assets/demos/roomba-beckon_come_here.webp" aria-label="Roomba performs its version of beckoning in simulation"><source src="assets/demos/roomba-beckon_come_here.mp4" type="video/mp4"></video>
+            <img class="clip" src="assets/demos/roomba-beckon_come_here.gif" alt="Roomba performs its version of beckoning in simulation" loading="lazy">
             <figcaption><strong>Roomba</strong><span>Retreats, turns, then rocks its heading</span></figcaption>
           </figure>
         </div>
       </div>
       <div id="bird" class="demo-panel" data-reveal style="--delay: 100ms">
         <h3>Depict a flying bird</h3>
-        <div class="robot-grid">
+        <div class="robot-grid five-robot-grid">
           <figure class="robot-card">
-            <video controls muted playsinline preload="none" poster="assets/demos/g1-depict_flying_bird.webp" aria-label="Unitree G1 depicts a flying bird in simulation"><source src="assets/demos/g1-depict_flying_bird.mp4" type="video/mp4"></video>
+            <img class="clip" src="assets/demos/g1-depict_flying_bird.gif" alt="Unitree G1 depicts a flying bird in simulation" loading="lazy">
             <figcaption><strong>Unitree G1</strong><span>Flaps both arms</span></figcaption>
           </figure>
           <figure class="robot-card">
-            <video controls muted playsinline preload="none" poster="assets/demos/tiago-depict_flying_bird.webp" aria-label="TIAGo depicts a flying bird in simulation"><source src="assets/demos/tiago-depict_flying_bird.mp4" type="video/mp4"></video>
+            <img class="clip" src="assets/demos/tiago-depict_flying_bird.gif" alt="TIAGo depicts a flying bird in simulation" loading="lazy">
             <figcaption><strong>TIAGo</strong><span>Flaps mirrored arms</span></figcaption>
           </figure>
+          <figure class="robot-card"><img class="clip" src="assets/demos/iiwa-depict_flying_bird.gif" alt="KUKA IIWA depicts flight with its arm" loading="lazy"><figcaption><strong>KUKA IIWA</strong><span>Flaps its single arm</span></figcaption></figure>
+          <figure class="robot-card"><img class="clip" src="assets/demos/stretch-depict_flying_bird.gif" alt="Stretch depicts flight with its arm" loading="lazy"><figcaption><strong>Stretch</strong><span>Uses its arm and body motion</span></figcaption></figure>
           <figure class="robot-card">
-            <video controls muted playsinline preload="none" poster="assets/demos/roomba-depict_flying_bird.webp" aria-label="Roomba depicts flight through floor trajectories in simulation"><source src="assets/demos/roomba-depict_flying_bird.mp4" type="video/mp4"></video>
+            <img class="clip" src="assets/demos/roomba-depict_flying_bird.gif" alt="Roomba depicts flight through floor trajectories in simulation" loading="lazy">
             <figcaption><strong>Roomba</strong><span>Drives a straight segment between two loops</span></figcaption>
           </figure>
         </div>
       </div>
-      <figure class="paper-figure figure-medium" data-reveal style="--delay: 120ms">
-        <img src="assets/final-paper/figure-1.webp" alt="Human- and LLM-authored pat stomach, beckon and flying bird gestures on G1 and Roomba" width="1040" height="894" loading="lazy">
-        <figcaption><strong>Figure 1.</strong> On Roomba, human authors often rebuild a cue with new combinations of base motion. The LLM tends to reuse a simpler motion.</figcaption>
-      </figure>
+      <details class="source-detail">
+        <summary>Compare TIAGo’s original Beckon</summary>
+        <div class="original-clip"><figure class="robot-card"><img class="clip" src="assets/demos/tiago-beckon_come_here.gif" alt="Original TIAGo Beckon with wrist rotation" loading="lazy"><figcaption>Released human-authored program · wrist oscillation</figcaption></figure></div>
+      </details>
+      <div class="morphology-group">
+        <div class="section-heading" data-reveal>
+          <h3>More gestures on catalog robots</h3>
+          <p>Compare cues expressed with the head, arms, gripper, or mobile base.</p>
+        </div>
+        <div class="morphology-row" data-reveal>
+          <h4>Unitree G1</h4>
+          <div class="morphology-clips">
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/g1-stretch_arms_up.gif" alt="Stretch arms up on Unitree G1" loading="lazy"><figcaption><strong>Stretch arms up</strong><span class="clip-source">Released Gemini program</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/g1-hands_up_surrender.gif" alt="Hands up on Unitree G1" loading="lazy"><figcaption><strong>Hands up</strong><span class="clip-source">Released Gemini program</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/g1-shrug_idk.gif" alt="Shrug on Unitree G1" loading="lazy"><figcaption><strong>Shrug</strong><span class="clip-source">Released Gemini program</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/g1-clap_applause.gif" alt="Clap on Unitree G1" loading="lazy"><figcaption><strong>Clap</strong><span class="clip-source">Recreated for this site</span></figcaption></figure>
+          </div>
+        </div>
+        <div class="morphology-row" data-reveal>
+          <h4>TIAGo</h4>
+          <div class="morphology-clips">
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/tiago-stretch_arms_up.gif" alt="Stretch arms up on TIAGo" loading="lazy"><figcaption><strong>Stretch arms up</strong><span class="clip-source">Released Gemini program</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/tiago-hands_up_surrender.gif" alt="Hands up on TIAGo" loading="lazy"><figcaption><strong>Hands up</strong><span class="clip-source">Released Gemini program</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/tiago-self_scratch_head_confused.gif" alt="Scratch head on TIAGo" loading="lazy"><figcaption><strong>Scratch head</strong><span class="clip-source">Released Gemini program</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/tiago-salute.gif" alt="Salute on TIAGo" loading="lazy"><figcaption><strong>Salute</strong><span class="clip-source">Released Gemini program</span></figcaption></figure>
+          </div>
+        </div>
+        <div class="morphology-row" data-reveal>
+          <h4>KUKA IIWA</h4>
+          <div class="morphology-clips">
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/iiwa-visor_search.gif" alt="Visor search on KUKA IIWA" loading="lazy"><figcaption><strong>Visor search</strong><span class="clip-source">Recreated for this site</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/iiwa-rub_eye_tired.gif" alt="Rub an eye on KUKA IIWA" loading="lazy"><figcaption><strong>Rub an eye</strong><span class="clip-source">Released Gemini program</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/iiwa-cross_arms_defensive.gif" alt="Cross arms on KUKA IIWA" loading="lazy"><figcaption><strong>Cross arms</strong><span class="clip-source">Released Gemini program</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/iiwa-depict_lion.gif" alt="Depict a lion on KUKA IIWA" loading="lazy"><figcaption><strong>Depict a lion</strong><span class="clip-source">Released Gemini program</span></figcaption></figure>
+          </div>
+        </div>
+        <div class="morphology-row" data-reveal>
+          <h4>Stretch</h4>
+          <div class="morphology-clips">
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/stretch-interrupt_hard.gif" alt="Hard interrupt on Stretch" loading="lazy"><figcaption><strong>Hard interrupt</strong><span class="clip-source">Recreated for this site</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/stretch-interrupt_soft.gif" alt="Soft interrupt on Stretch" loading="lazy"><figcaption><strong>Soft interrupt</strong><span class="clip-source">Recreated for this site</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/stretch-depict_big_bowl.gif" alt="Depict a big bowl on Stretch" loading="lazy"><figcaption><strong>Depict a big bowl</strong><span class="clip-source">Released Gemini program</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/stretch-facepalm.gif" alt="Facepalm on Stretch" loading="lazy"><figcaption><strong>Facepalm</strong><span class="clip-source">Released Gemini program</span></figcaption></figure>
+          </div>
+        </div>
+        <div class="morphology-row" data-reveal>
+          <h4>Roomba</h4>
+          <div class="morphology-clips">
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/roomba-raise_fists_victory.gif" alt="Fists in victory on Roomba" loading="lazy"><figcaption><strong>Fists in victory</strong><span class="clip-source">Released Gemini program</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/roomba-throat_cut_stop.gif" alt="Throat-cut stop on Roomba" loading="lazy"><figcaption><strong>Throat-cut stop</strong><span class="clip-source">Recreated for this site</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/roomba-visor_search.gif" alt="Visor search on Roomba" loading="lazy"><figcaption><strong>Visor search</strong><span class="clip-source">Recreated for this site</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/roomba-continue_on_forward_roll.gif" alt="Continue forward on Roomba" loading="lazy"><figcaption><strong>Continue forward</strong><span class="clip-source">Recreated for this site</span></figcaption></figure>
+          </div>
+        </div>
+      </div>
+      <div class="morphology-group">
+        <div class="section-heading" data-reveal>
+          <h3>Gestures on unfamiliar bodies</h3>
+          <p>Three synthetic bodies express familiar cues through branches, legs, and pincers.</p>
+        </div>
+        <div class="morphology-row" data-reveal>
+          <h4>PaddleClaw</h4>
+          <div class="morphology-clips">
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/paddleclaw-facepalm.gif" alt="Facepalm on PaddleClaw" loading="lazy"><figcaption><strong>Facepalm</strong><span class="clip-source">Released render plan</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/paddleclaw-arms_open_welcome.gif" alt="Open welcome on PaddleClaw" loading="lazy"><figcaption><strong>Open welcome</strong><span class="clip-source">Released render plan</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/paddleclaw-cross_arms_defensive.gif" alt="Cross arms on PaddleClaw" loading="lazy"><figcaption><strong>Cross arms</strong><span class="clip-source">Released render plan</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/paddleclaw-beckon_come_here.gif" alt="Beckon on PaddleClaw" loading="lazy"><figcaption><strong>Beckon</strong><span class="clip-source">Released render plan</span></figcaption></figure>
+          </div>
+        </div>
+        <div class="morphology-row" data-reveal>
+          <h4>TrilegCrown</h4>
+          <div class="morphology-clips">
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/trilegcrown-arms_open_welcome.gif" alt="Open welcome on TrilegCrown" loading="lazy"><figcaption><strong>Open welcome</strong><span class="clip-source">Released render plan</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/trilegcrown-yield_turn.gif" alt="Yield turn on TrilegCrown" loading="lazy"><figcaption><strong>Yield turn</strong><span class="clip-source">Released render plan</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/trilegcrown-shake_head_no.gif" alt="Shake no on TrilegCrown" loading="lazy"><figcaption><strong>Shake no</strong><span class="clip-source">Released render plan</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/trilegcrown-fist_pump.gif" alt="Fist pump on TrilegCrown" loading="lazy"><figcaption><strong>Fist pump</strong><span class="clip-source">Released render plan</span></figcaption></figure>
+          </div>
+        </div>
+        <div class="morphology-row" data-reveal>
+          <h4>SpineCrab</h4>
+          <div class="morphology-clips">
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/spinecrab-arms_open_welcome.gif" alt="Open welcome on SpineCrab" loading="lazy"><figcaption><strong>Open welcome</strong><span class="clip-source">Released render plan</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/spinecrab-point_you.gif" alt="Point at you on SpineCrab" loading="lazy"><figcaption><strong>Point at you</strong><span class="clip-source">Released render plan</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/spinecrab-depict_flying_bird.gif" alt="Depict a flying bird on SpineCrab" loading="lazy"><figcaption><strong>Depict a flying bird</strong><span class="clip-source">Released render plan</span></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/spinecrab-shrug_idk.gif" alt="Shrug on SpineCrab" loading="lazy"><figcaption><strong>Shrug</strong><span class="clip-source">Released render plan</span></figcaption></figure>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="paper-section wrap" id="failures" aria-labelledby="failures-title">
@@ -213,8 +273,8 @@
           <h3>Cover a yawn</h3>
           <p>Gemini points the hand forward. The tip needs to point up or inward for the hand to cover the face.</p>
           <div class="failure-pair">
-            <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/tiago-human-yawn.webp" aria-label="Human-authored yawn on TIAGo"><source src="assets/failures/tiago-human-yawn.mp4" type="video/mp4"></video><figcaption>Human · <code>dir=in</code></figcaption></figure>
-            <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/tiago-gemini-yawn.webp" aria-label="Gemini-authored yawn on TIAGo"><source src="assets/failures/tiago-gemini-yawn.mp4" type="video/mp4"></video><figcaption>Gemini · <code>dir=front</code></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/failures/tiago-human-yawn.gif" alt="Human-authored yawn on TIAGo" loading="lazy"><figcaption>Human · <code>dir=in</code></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/failures/tiago-gemini-yawn.gif" alt="Gemini-authored yawn on TIAGo" loading="lazy"><figcaption>Gemini · <code>dir=front</code></figcaption></figure>
           </div>
         </article>
         <article class="failure-case" data-reveal style="--delay: 110ms">
@@ -222,8 +282,26 @@
           <h3>Pat the stomach</h3>
           <p>The stomach is the target. Gemini uses that relation as the hand’s orientation and points the hand backward.</p>
           <div class="failure-pair">
-            <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/g1-human-pat.webp" aria-label="Human-authored stomach pat on G1"><source src="assets/failures/g1-human-pat.mp4" type="video/mp4"></video><figcaption>Human · <code>dir=in</code></figcaption></figure>
-            <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/g1-gemini-pat.webp" aria-label="Gemini-authored stomach pat on G1"><source src="assets/failures/g1-gemini-pat.mp4" type="video/mp4"></video><figcaption>Gemini · <code>dir=back</code></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/failures/g1-human-pat.gif" alt="Human-authored stomach pat on G1" loading="lazy"><figcaption>Human · <code>dir=in</code></figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/failures/g1-gemini-pat.gif" alt="Gemini-authored stomach pat on G1" loading="lazy"><figcaption>Gemini · <code>dir=back</code></figcaption></figure>
+          </div>
+        </article>
+        <article class="failure-case" data-reveal>
+          <p class="label">Location and orientation · Unitree G1</p>
+          <h3>Salute</h3>
+          <p>Gemini raises the palm above and outside the brow. The reference places a palm-down hand at the brow.</p>
+          <div class="failure-pair">
+            <figure class="robot-card"><img class="clip" src="assets/failures/g1-human-salute.gif" alt="Human-authored Salute on G1" loading="lazy"><figcaption>Human</figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/failures/g1-gemini-salute.gif" alt="Gemini-authored Salute on G1" loading="lazy"><figcaption>Gemini</figcaption></figure>
+          </div>
+        </article>
+        <article class="failure-case" data-reveal>
+          <p class="label">Movement plane · Unitree G1</p>
+          <h3>Draw a circle</h3>
+          <p>The reference traces in the forward–vertical xz plane. Gemini traces in the lateral–vertical yz plane.</p>
+          <div class="failure-pair">
+            <figure class="robot-card"><img class="clip" src="assets/failures/g1-human-draw_circle_repeat.gif" alt="Human-authored Draw a circle on G1" loading="lazy"><figcaption>Human</figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/failures/g1-gemini-draw_circle_repeat.gif" alt="Gemini-authored Draw a circle on G1" loading="lazy"><figcaption>Gemini</figcaption></figure>
           </div>
         </article>
       </div>
@@ -231,12 +309,11 @@
         <p class="label">Loss of contrast · Roomba</p>
         <h3>Four cues, four forward drives</h3>
         <p>34 of 50 LLM-authored programs used fore–aft translation. Of those, 21 added no rotation, arc, or lateral movement. Compare these four programs from the released dataset.</p>
-        <button type="button" class="button compare-failures" data-play-videos="Play all four" hidden>Play all four</button>
         <div class="failure-reel">
-          <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/roomba-point.webp" aria-label="Roomba point at you"><source src="assets/failures/roomba-point.mp4" type="video/mp4"></video><figcaption>Point at you</figcaption></figure>
-          <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/roomba-salute.webp" aria-label="Roomba salute"><source src="assets/failures/roomba-salute.mp4" type="video/mp4"></video><figcaption>Salute</figcaption></figure>
-          <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/roomba-highfive.webp" aria-label="Roomba high five invitation"><source src="assets/failures/roomba-highfive.mp4" type="video/mp4"></video><figcaption>Invite a high five</figcaption></figure>
-          <figure class="robot-card"><video controls muted playsinline preload="none" poster="assets/failures/roomba-stretch.webp" aria-label="Roomba stretch arms up"><source src="assets/failures/roomba-stretch.mp4" type="video/mp4"></video><figcaption>Stretch arms up</figcaption></figure>
+          <figure class="robot-card"><img class="clip" src="assets/failures/roomba-point.gif" alt="Roomba point at you" loading="lazy"><figcaption>Point at you</figcaption></figure>
+          <figure class="robot-card"><img class="clip" src="assets/failures/roomba-salute.gif" alt="Roomba salute" loading="lazy"><figcaption>Salute</figcaption></figure>
+          <figure class="robot-card"><img class="clip" src="assets/failures/roomba-highfive.gif" alt="Roomba high five invitation" loading="lazy"><figcaption>Invite a high five</figcaption></figure>
+          <figure class="robot-card"><img class="clip" src="assets/failures/roomba-stretch.gif" alt="Roomba stretch arms up" loading="lazy"><figcaption>Stretch arms up</figcaption></figure>
         </div>
       </article>
       <div class="failure-grid">
@@ -244,6 +321,10 @@
           <p class="label">Loss of contrast · TrilegCrown</p>
           <h3>A single leg stands in for three cues</h3>
           <p>Pointing at someone, saluting, and flexing a bicep all become a front-leg presentation. “Yes” and “no” both become base yaw, differing only in amplitude (±12° and ±25°).</p>
+          <div class="failure-pair">
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/trilegcrown-nod_yes.gif" alt="TrilegCrown rocks its base through 12 degrees for yes" loading="lazy"><figcaption>“Yes” · ±12° yaw</figcaption></figure>
+            <figure class="robot-card"><img class="clip" src="assets/morphologies/trilegcrown-shake_head_no.gif" alt="TrilegCrown rocks its base through 25 degrees for no" loading="lazy"><figcaption>“No” · ±25° yaw</figcaption></figure>
+          </div>
         </article>
         <article class="failure-case" data-reveal style="--delay: 110ms">
           <p class="label">Missing motion · SpineCrab</p>
@@ -260,15 +341,61 @@
         <p>Three participants completed 165 hard-negative four-alternative trials across five robots. Human-authored motions scored higher on G1, TIAGo, IIWA and Roomba. On Stretch, the two results were close.</p>
       </div>
       <figure class="paper-figure" data-reveal style="--delay: 100ms">
-        <div id="recognition-story" class="recognition-story" hidden>
-          <div class="recognition-key"><span class="legend-human">Human-authored</span><span class="legend-llm">LLM-authored</span><span>┊ 25% chance</span></div>
-          <ol id="recognition-bars" aria-label="Recognition from human- and Gemini-authored motions"></ol>
-        </div>
-        <figcaption>Each robot had 18 human-authored and 15 LLM-authored trials. Only LLM-authored Roomba fell below the 25% chance baseline.</figcaption>
-        <details class="source-detail">
-          <summary>Figure 4 from the paper</summary>
-          <img src="assets/final-paper/figure-4.png" alt="Four-choice recognition by robot and authorship, with a 25% chance baseline" width="770" height="296" loading="lazy">
-        </details>
+        <svg id="recognition-plot" viewBox="0 0 770 296" role="img" aria-labelledby="plot-title plot-desc">
+          <title id="plot-title">Recognition accuracy across five robot morphologies</title>
+          <desc id="plot-desc">Grouped bars compare human-authored and LLM-authored programs. The random-choice baseline is 25 percent. Exact values appear in the accompanying table.</desc>
+          <rect x="175" y="19" width="572" height="32" fill="white" stroke="#777" />
+          <rect x="183" y="28" width="26" height="11" fill="#222" />
+          <text x="223" y="39">Human-authored</text>
+          <rect x="392" y="28" width="26" height="11" fill="#256be8" />
+          <text x="432" y="39">LLM-authored</text>
+          <path d="M576 33.5H605" stroke="#b2b2b2" stroke-width="3" />
+          <text x="618" y="39">Random (25%)</text>
+          <text x="41" y="162" text-anchor="middle" transform="rotate(-90 41 162)">Recognition accuracy (%)</text>
+          <path d="M77 262H755" stroke="#d0d0d0" /><text x="71" y="268" text-anchor="end">0</text>
+          <path d="M77 212H755" stroke="#d0d0d0" /><text x="71" y="218" text-anchor="end">20</text>
+          <path d="M77 162H755" stroke="#d0d0d0" /><text x="71" y="168" text-anchor="end">40</text>
+          <path d="M77 112H755" stroke="#d0d0d0" /><text x="71" y="118" text-anchor="end">60</text>
+          <path d="M77 62H755" stroke="#d0d0d0" /><text x="71" y="68" text-anchor="end">80</text>
+          <path d="M77 62V262H755" fill="none" stroke="#777" />
+          <g class="plot-group" style="--group:0">
+            <rect class="plot-bar" x="88" y="109.25" width="42" height="152.75" fill="#222" />
+            <text class="plot-value" x="109" y="101.25" text-anchor="middle">61.1</text>
+            <rect class="plot-bar" x="134" y="145.25" width="42" height="116.75" fill="#256be8" />
+            <text class="plot-value" x="155" y="137.25" text-anchor="middle">46.7</text>
+            <text x="131" y="281" text-anchor="middle">Unitree G1</text>
+          </g>
+          <g class="plot-group" style="--group:1">
+            <rect class="plot-bar" x="230.5" y="95.25" width="42" height="166.75" fill="#222" />
+            <text class="plot-value" x="251.5" y="87.25" text-anchor="middle">66.7</text>
+            <rect class="plot-bar" x="276.5" y="128.75" width="42" height="133.25" fill="#256be8" />
+            <text class="plot-value" x="297.5" y="120.75" text-anchor="middle">53.3</text>
+            <text x="273.5" y="281" text-anchor="middle">TIAGo</text>
+          </g>
+          <g class="plot-group" style="--group:2">
+            <rect class="plot-bar" x="373" y="137.00" width="42" height="125.00" fill="#222" />
+            <text class="plot-value" x="394" y="129.00" text-anchor="middle">50.0</text>
+            <rect class="plot-bar" x="419" y="162.00" width="42" height="100.00" fill="#256be8" />
+            <text class="plot-value" x="440" y="154.00" text-anchor="middle">40.0</text>
+            <text x="416" y="281" text-anchor="middle">IIWA</text>
+          </g>
+          <g class="plot-group" style="--group:3">
+            <rect class="plot-bar" x="515.5" y="151.00" width="42" height="111.00" fill="#222" />
+            <text class="plot-value" x="536.5" y="143.00" text-anchor="middle">44.4</text>
+            <rect class="plot-bar" x="561.5" y="145.25" width="42" height="116.75" fill="#256be8" />
+            <text class="plot-value" x="582.5" y="137.25" text-anchor="middle">46.7</text>
+            <text x="558.5" y="281" text-anchor="middle">Stretch</text>
+          </g>
+          <g class="plot-group" style="--group:4">
+            <rect class="plot-bar" x="658" y="164.75" width="42" height="97.25" fill="#222" />
+            <text class="plot-value" x="679" y="156.75" text-anchor="middle">38.9</text>
+            <rect class="plot-bar" x="704" y="228.75" width="42" height="33.25" fill="#256be8" />
+            <text class="plot-value" x="725" y="220.75" text-anchor="middle">13.3</text>
+            <text x="701" y="281" text-anchor="middle">Roomba</text>
+          </g>
+          <polyline points="77,199.5 80,200.8 83,201.3 86,200.8 89,199.5 92,198.2 95,197.7 98,198.2 101,199.5 104,200.8 107,201.3 110,200.8 113,199.5 116,198.2 119,197.7 122,198.2 125,199.5 128,200.8 131,201.3 134,200.8 137,199.5 140,198.2 143,197.7 146,198.2 149,199.5 152,200.8 155,201.3 158,200.8 161,199.5 164,198.2 167,197.7 170,198.2 173,199.5 176,200.8 179,201.3 182,200.8 185,199.5 188,198.2 191,197.7 194,198.2 197,199.5 200,200.8 203,201.3 206,200.8 209,199.5 212,198.2 215,197.7 218,198.2 221,199.5 224,200.8 227,201.3 230,200.8 233,199.5 236,198.2 239,197.7 242,198.2 245,199.5 248,200.8 251,201.3 254,200.8 257,199.5 260,198.2 263,197.7 266,198.2 269,199.5 272,200.8 275,201.3 278,200.8 281,199.5 284,198.2 287,197.7 290,198.2 293,199.5 296,200.8 299,201.3 302,200.8 305,199.5 308,198.2 311,197.7 314,198.2 317,199.5 320,200.8 323,201.3 326,200.8 329,199.5 332,198.2 335,197.7 338,198.2 341,199.5 344,200.8 347,201.3 350,200.8 353,199.5 356,198.2 359,197.7 362,198.2 365,199.5 368,200.8 371,201.3 374,200.8 377,199.5 380,198.2 383,197.7 386,198.2 389,199.5 392,200.8 395,201.3 398,200.8 401,199.5 404,198.2 407,197.7 410,198.2 413,199.5 416,200.8 419,201.3 422,200.8 425,199.5 428,198.2 431,197.7 434,198.2 437,199.5 440,200.8 443,201.3 446,200.8 449,199.5 452,198.2 455,197.7 458,198.2 461,199.5 464,200.8 467,201.3 470,200.8 473,199.5 476,198.2 479,197.7 482,198.2 485,199.5 488,200.8 491,201.3 494,200.8 497,199.5 500,198.2 503,197.7 506,198.2 509,199.5 512,200.8 515,201.3 518,200.8 521,199.5 524,198.2 527,197.7 530,198.2 533,199.5 536,200.8 539,201.3 542,200.8 545,199.5 548,198.2 551,197.7 554,198.2 557,199.5 560,200.8 563,201.3 566,200.8 569,199.5 572,198.2 575,197.7 578,198.2 581,199.5 584,200.8 587,201.3 590,200.8 593,199.5 596,198.2 599,197.7 602,198.2 605,199.5 608,200.8 611,201.3 614,200.8 617,199.5 620,198.2 623,197.7 626,198.2 629,199.5 632,200.8 635,201.3 638,200.8 641,199.5 644,198.2 647,197.7 650,198.2 653,199.5 656,200.8 659,201.3 662,200.8 665,199.5 668,198.2 671,197.7 674,198.2 677,199.5 680,200.8 683,201.3 686,200.8 689,199.5 692,198.2 695,197.7 698,198.2 701,199.5 704,200.8 707,201.3 710,200.8 713,199.5 716,198.2 719,197.7 722,198.2 725,199.5 728,200.8 731,201.3 734,200.8 737,199.5 740,198.2 743,197.7 746,198.2 749,199.5 752,200.8 755,201.3" fill="none" stroke="#b2b2b2" stroke-width="3" />
+        </svg>
+        <figcaption><strong>Figure 4.</strong> Each robot had 18 human-authored and 15 LLM-authored trials. Only LLM-authored Roomba fell below the 25% chance baseline.</figcaption>
         <details class="source-detail">
           <summary>Recognition values by robot</summary>
           <table id="recognition-values">
@@ -283,10 +410,6 @@
           </table>
         </details>
       </figure>
-      <figure class="paper-figure" data-reveal style="--delay: 120ms">
-        <img src="assets/final-paper/figure-5.webp" alt="Examples of generated gestures on five catalog robots and PaddleClaw, TrilegCrown and SpineCrab" width="1674" height="776" loading="lazy">
-        <figcaption><strong>Figure 5.</strong> The same grammar also describes unfamiliar motion carriers, including TrilegCrown’s legs and SpineCrab’s collar. The recognition percentages above cover the five catalog robots.</figcaption>
-      </figure>
     </section>
     <section class="paper-section wrap" id="playground" aria-labelledby="playground-title">
       <div class="section-heading" data-reveal>
@@ -294,7 +417,31 @@
         <h2 id="playground-title">Write a gesture and see what it does</h2>
         <p>Start with a gesture from our 100-cue library. Switch robots to compare their authored programs, then edit the code and replay it in your browser.</p>
       </div>
-      <div class="playground-grid" data-reveal>
+      <div class="walkthrough" id="playground-walkthrough" data-reveal>
+        <div class="walkthrough-body">
+          <div class="walkthrough-copy">
+            <h3>Watch a program edit</h3>
+            <ol id="walkthrough-steps">
+              <li><strong>Pick a starting gesture.</strong> Load G1’s Beckon from the library.</li>
+              <li><strong>Change the motion.</strong> Apply Faster to raise the program’s speed.</li>
+              <li><strong>Preview the result.</strong> Compare the browser sketch before and after.</li>
+            </ol>
+            <div class="walkthrough-actions">
+              <button type="button" class="button" id="replay-walkthrough" hidden>Replay walkthrough</button>
+              <a href="#try-it">Try it yourself ↓</a>
+            </div>
+          </div>
+          <div class="walkthrough-stage">
+            <progress id="walkthrough-progress" max="1" value="0" aria-label="Walkthrough progress"></progress>
+            <p class="walkthrough-cue">Unitree G1 · Beckon</p>
+            <pre><code>move(wrist, x, [-35,+35],
+  rep=3, <mark id="walkthrough-speed">spd=3.5</mark>)</code></pre>
+            <svg id="walkthrough-robot" viewBox="0 0 420 260" role="img" aria-label="G1 schematic for the walkthrough"><g id="walkthrough-body"></g></svg>
+          </div>
+        </div>
+      </div>
+      <p class="playground-muted demo-technology"><strong>How it runs.</strong> Edits use a live 2D browser preview. The recorded GIFs were rendered offline in MuJoCo. The paper uses Gemini 2.5 Pro. Live AI generation on this page uses Gemini Nano through Chrome’s on-device Prompt API, where available.</p>
+      <div class="playground-grid" id="try-it" data-reveal>
         <div class="playground-editor">
           <div class="playground-selectors">
             <div>
@@ -307,7 +454,7 @@
             </div>
             <div>
               <label for="gesture-example">Gesture example</label>
-              <select id="gesture-example"></select>
+              <select id="gesture-example"><option value="beckon_come_here">Beckon</option></select>
             </div>
           </div>
           <form id="generate-form">
@@ -317,13 +464,13 @@
               <button type="submit" class="button" id="generate" disabled>Generate with AI</button>
             </div>
           </form>
-          <p class="playground-muted" id="ai-status" role="status">Example programs and manual editing work in any modern browser. AI generation requires Chrome’s on-device model or a configured generation service.</p>
+          <p class="playground-muted" id="ai-status" role="status">Checking this browser for on-device generation.</p>
           <label for="program">Motion Program</label>
           <textarea id="program" spellcheck="false" rows="5" maxlength="1400" aria-describedby="program-help">pose(dir=front, grip=vert|palmin, z=80, x=60)
 + move(wrist, x, [-35,+35], rep=3, spd=3.5, hold=0.1)</textarea>
-          <p id="program-help" class="playground-muted">Edit the pose, stroke, path or timing, then select Render &amp; play. Switching the example or robot loads its original program.</p>
+          <p id="program-help" class="playground-muted">Try changing <code>spd</code> (speed) or <code>rep</code> (repetitions), then select Preview motion. Changing the example or robot loads its original program.</p>
           <div class="example-buttons" aria-label="Edit the motion parameters">
-            <button class="button primary-button" type="button" id="render-program">Render &amp; play</button>
+            <button class="button primary-button" type="button" id="render-program">Preview motion</button>
             <button class="button" type="button" data-style="faster">Faster</button>
             <button class="button" type="button" data-style="angrier">Sharper / angrier</button>
           </div>
@@ -338,6 +485,7 @@
           <p id="program-status" class="playground-status" role="status" aria-live="polite"></p>
         </div>
         <figure class="playground-preview">
+          <input id="motion-scrubber" type="range" min="0" max="1000" value="0" aria-label="Preview time">
           <svg id="motion-preview" viewBox="0 0 420 300" role="img" aria-label="Schematic Motion Program preview">
             <defs><pattern id="motion-grid" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M21 0H0V21" fill="none" stroke="#dbe5f0" /></pattern></defs>
             <rect width="420" height="300" fill="url(#motion-grid)" />
@@ -348,12 +496,11 @@
               <path d="M3 -5L12 0L3 5Z" fill="#8ddaff" />
             </g>
           </svg>
-          <input id="motion-scrubber" type="range" min="0" max="1000" value="0" aria-label="Preview time">
           <figcaption id="preview-caption">Schematic pose, carrier and motion</figcaption>
           <p class="playground-muted">This live sketch illustrates program changes. Choose Beckon to compare it with the recorded simulation on any robot.</p>
           <details id="recorded-example" class="source-detail" hidden>
-            <summary>Original Beckon simulation</summary>
-            <video controls muted playsinline preload="none" aria-label="Recorded MuJoCo render of the original Beckon program"></video>
+            <summary>Original Beckon simulation in MuJoCo</summary>
+            <img class="clip" loading="lazy" alt="MuJoCo render of the original Beckon program">
           </details>
         </figure>
       </div>
@@ -361,7 +508,7 @@
     </section>
   </main>
   <footer class="wrap site-footer">
-    <span>Motion Programs across robot morphologies</span>
+    <span>What Makes a Robot Gesture Recognizable?</span>
     <a href="https://github.com/seunbite/dev_robosuite/tree/master/data/paper">Programs &amp; evaluation data</a>
   </footer>
 </body>
