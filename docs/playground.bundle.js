@@ -161,9 +161,9 @@
     ];
     function segment(duration, transform) {
       if (time + duration > 25) throw new Error("Preview exceeds 25 seconds. Shorten the path or raise spd.");
-      const frames2 = Math.max(1, Math.ceil(duration * 30));
-      for (let i = 1; i <= frames2; i++) {
-        const t = i / frames2;
+      const frames = Math.max(1, Math.ceil(duration * 30));
+      for (let i = 1; i <= frames; i++) {
+        const t = i / frames;
         points.push({
           ...transform(t),
           time: time + duration * t
@@ -891,7 +891,7 @@
     if (robot === "roomba") return trajectory(steps);
     let state = neutral();
     let time = 0;
-    const frames2 = [
+    const frames = [
       {
         ...state,
         time
@@ -901,11 +901,11 @@
       if (time + duration > 25) throw new Error("Preview exceeds 25 seconds. Shorten a path or raise spd.");
       if (duration <= 0) return;
       const count = Math.ceil(duration * 30);
-      for (let i = 1; i <= count; i++) frames2.push({
+      for (let i = 1; i <= count; i++) frames.push({
         ...frame(i / count),
         time: time + duration * i / count
       });
-      state = frames2.at(-1);
+      state = frames.at(-1);
       time += duration;
     }
     const pause = (t) => segment(t, () => state);
@@ -989,7 +989,7 @@
       pause(step.hold);
     }
     pause(0.25);
-    return frames2;
+    return frames;
   }
   function applyPreset(source, robot, style) {
     const steps = parseRobotProgram(source, robot);
@@ -1027,210 +1027,76 @@
     }).join("\n+ ");
   }
 
-  // docs/robot-preview.mjs
-  var blue = "#2167bf";
-  var ink = "#263b51";
-  var pale = "#c9dbea";
-  var dim = "#7b97af";
-  var svg = (tag, attrs) => {
-    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
-    return node;
-  };
-  function line(x1, y1, x2, y2, color = ink, size = 6) {
-    return svg("line", {
-      x1,
-      y1,
-      x2,
-      y2,
-      stroke: color,
-      "stroke-width": size,
-      "stroke-linecap": "round"
-    });
-  }
-  function rect(x, y, width, height2, fill, radius = 3) {
-    return svg("rect", {
-      x,
-      y,
-      width,
-      height: height2,
-      fill,
-      rx: radius
-    });
-  }
-  function circle(x, y, r, fill) {
-    return svg("circle", {
-      cx: x,
-      cy: y,
-      r,
-      fill
-    });
-  }
-  function drawRobot(group, frame, robot, [x, y]) {
-    const spin = -frame.yaw || 0;
-    group.replaceChildren();
-    group.setAttribute("transform", `translate(${x} ${y})`);
-    if (robot === "roomba") {
-      group.setAttribute("transform", `translate(${x} ${y}) rotate(${spin})`);
-      group.append(circle(0, 0, 17, ink), svg("path", {
-        d: "M3 -5L12 0L3 5Z",
-        fill: "#a5daff"
-      }));
-      return;
-    }
-    const body = svg("g", {});
-    group.append(body);
-    body.append(svg("ellipse", {
-      cx: 0,
-      cy: 5,
-      rx: 59,
-      ry: 9,
-      fill: "#e3edf6"
-    }));
-    const dash = svg("g", {
-      transform: `rotate(${spin})`
-    });
-    const lift = frame.lift || 0;
-    let shoulderY = -116 - lift;
-    if (robot === "humanoid") {
-      body.append(line(-17, -64 - lift, -17, -2, dim, 9), line(17, -64 - lift, 17, -2, dim, 9));
-      body.append(rect(-22, -6, 17, 8, ink), rect(9, -6, 17, 8, ink));
-      body.append(rect(-24, shoulderY + 2, 48, 60, ink, 8), rect(-18, shoulderY + 13, 36, 18, pale, 3));
-    } else if (robot === "tiago") {
-      body.append(rect(-34, -21, 68, 21, ink, 7), rect(-13, -83 - lift, 26, 72, dim));
-      body.append(rect(-24, shoulderY, 48, 53, pale, 7), rect(-12, shoulderY + 30, 24, 6, blue));
-    } else if (robot === "stretch") {
-      shoulderY = -80 - lift;
-      body.append(rect(-43, -24, 72, 24, ink, 6), line(-26, -17, -26, -143, dim, 9));
-      body.append(rect(-33, shoulderY - 8, 25, 15, blue));
-    } else {
-      shoulderY = -55;
-      body.append(rect(-40, -13, 80, 13, ink, 5), line(-18, -13, -18, shoulderY, dim, 12), circle(-18, shoulderY, 10, ink));
-    }
-    if (robot !== "humanoid") {
-      dash.append(line(1, -12, 22, -12, "#a5daff", 3));
-      body.append(dash);
-    }
-    if (robot !== "single_arm") {
-      const headX = robot === "stretch" ? -25 : 0;
-      const headY = robot === "stretch" ? -148 : shoulderY - 22;
-      const head = svg("g", {
-        transform: `translate(${headX} ${headY}) rotate(${-frame.tilt * 0.9})`
-      });
-      head.append(rect(-13, -11, 26, 21, ink, 5), rect(-8 + 7 * Math.sin(frame.pan * Math.PI / 180), -4, 16, 5, "#a5daff"));
-      body.append(head);
-    }
-    const shoulderX = robot === "single_arm" ? -18 : robot === "stretch" ? -12 : 24;
-    const drawArm = (left) => {
-      const sx = left ? -shoulderX : shoulderX;
-      const direction = left ? -1 : 1;
-      const horizontal = (frame.armY + 0.58 * frame.armX) * direction;
-      const handX = sx + Math.max(-88, Math.min(88, horizontal));
-      const handY = Math.max(-173, Math.min(0, shoulderY - frame.armZ + 0.21 * frame.armX));
-      const elbowX = sx + (handX - sx) * 0.52 + frame.elbow * 22 * direction;
-      const elbowY = (shoulderY + handY) / 2 + frame.elbow * 24;
-      const c = robot === "single_arm" ? "#c66c2a" : dim;
-      body.append(line(sx, shoulderY, elbowX, elbowY, c, 9), line(elbowX, elbowY, handX, handY, ink, 7));
-      body.append(circle(sx, shoulderY, 6, ink), circle(elbowX, elbowY, 6, pale));
-      const grip = svg("g", {
-        transform: `translate(${handX} ${handY}) rotate(${frame.wrist * direction})`
-      });
-      grip.append(line(-4, 0, 5, 0, blue, 4), line(5, 0, 10, -3, blue, 2), line(5, 0, 10, 3, blue, 2));
-      body.append(grip);
-    };
-    if (robot === "humanoid" || robot === "tiago") {
-      if (frame.mirror > 0.5) drawArm(true);
-      else body.append(line(-shoulderX, shoulderY, -shoulderX - 7, shoulderY + 50, dim, 7));
-    }
-    drawArm(false);
-  }
-
   // docs/playground.mjs
   var $ = (id) => document.getElementById(id);
   var editor = $("program");
   var status = $("program-status");
   var aiStatus = $("ai-status");
-  var scrubber = $("motion-scrubber");
   var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   var endpoint = document.querySelector('meta[name="motion-api"]')?.content;
   var robotSelect = $("robot-type");
   var gestureSelect = $("gesture-example");
-  var recorded = $("recorded-example");
+  var preview = $("motion-preview");
+  var renderAvailability = $("render-availability");
   var robotMediaName = { humanoid: "g1", tiago: "tiago", single_arm: "iiwa", stretch: "stretch", roomba: "roomba" };
   var aiMode = null;
   var busy = false;
-  var frames = [];
-  var frameRequest = 0;
-  var project;
-  var renderedRobot;
   var editVersion = 0;
+  var renderReady = false;
+  var rendering = false;
+  var renderedUrl;
   function report(message, error = false) {
     status.textContent = message;
     status.classList.toggle("is-error", error);
   }
-  function seek(fraction) {
-    const position = poseAt(frames, fraction);
-    drawRobot($("motion-robot"), position, renderedRobot, project(position.x, position.y));
-  }
-  function poseAt(frames2, fraction) {
-    const t = frames2.at(-1).time * fraction;
-    const next = frames2.findIndex((frame) => frame.time >= t);
-    const b = frames2[next < 0 ? frames2.length - 1 : next];
-    const a = frames2[next < 0 ? frames2.length - 2 : Math.max(0, next - 1)];
-    const ratio = b.time === a.time ? 1 : (t - a.time) / (b.time - a.time);
-    return Object.fromEntries(Object.keys(b).map((key) => [key, a[key] + (b[key] - a[key]) * ratio]));
-  }
-  function render(source, { play = true, updateEditor = false, message = "" } = {}) {
+  async function render(source) {
+    if (rendering || !renderReady) return;
+    const robot = robotSelect.value;
+    const requestedVersion = editVersion;
+    let timeout;
     try {
-      let tick = function(now) {
-        const fraction = Math.min(1, (now - start) / duration);
-        scrubber.value = fraction * 1e3;
-        seek(fraction);
-        if (fraction < 1) frameRequest = requestAnimationFrame(tick);
-      };
-      const robot = robotSelect.value;
-      const next = compilePreview(source, robot);
-      cancelAnimationFrame(frameRequest);
-      frames = next;
-      renderedRobot = robot;
-      const xs = frames.map((frame) => frame.x);
-      const ys = frames.map((frame) => frame.y);
-      const centerX = (Math.min(...xs) + Math.max(...xs)) / 2;
-      const centerY = (Math.min(...ys) + Math.max(...ys)) / 2;
-      const base = robot === "roomba";
-      const scale = Math.min(
-        (base ? 340 : 220) / Math.max(1, Math.max(...xs) - Math.min(...xs)),
-        (base ? 220 : 74) / Math.max(0.7, Math.max(...ys) - Math.min(...ys))
-      );
-      project = (x, y) => [210 + (x - centerX) * scale, (base ? 150 : 228) - (y - centerY) * scale];
-      const line2 = frames.map((point) => project(point.x, point.y).map((v) => v.toFixed(1)).join(","));
-      $("motion-trail").setAttribute("d", "M" + line2.join("L"));
-      const [cx, cy] = project(0, 0);
-      $("motion-start").setAttribute("cx", cx);
-      $("motion-start").setAttribute("cy", cy);
-      if (updateEditor) {
-        editor.value = source;
-        editVersion++;
+      compilePreview(source, robot);
+      rendering = true;
+      $("render-program").disabled = true;
+      report(`Rendering ${ROBOTS[robot].name} in MuJoCo\u2026`);
+      timeout = AbortSignal.timeout(68e3);
+      const response = await fetch("/api/render", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ robot, program: source }),
+        signal: timeout
+      });
+      if (!response.ok) {
+        const { error } = await response.json();
+        throw new Error(error);
       }
-      $("preview-caption").textContent = `${ROBOTS[robot].name} \xB7 ${base ? "Top-down path and heading" : "Schematic pose, carrier and motion"}`;
-      $("motion-preview").setAttribute("aria-label", `Schematic ${ROBOTS[robot].name} Motion Program preview`);
-      scrubber.value = 0;
-      seek(0);
-      report(message || `Rendered ${frames.at(-1).time.toFixed(1)} seconds.`);
-      if (!play || reducedMotion.matches) return true;
-      const start = performance.now();
-      const duration = frames.at(-1).time * 1e3;
-      frameRequest = requestAnimationFrame(tick);
-      return true;
+      const gif = await response.blob();
+      if (requestedVersion !== editVersion) return;
+      if (renderedUrl) URL.revokeObjectURL(renderedUrl);
+      renderedUrl = URL.createObjectURL(gif);
+      preview.src = renderedUrl;
+      preview.hidden = false;
+      preview.alt = `MuJoCo render of your program on ${ROBOTS[robot].name}`;
+      $("preview-caption").textContent = `${ROBOTS[robot].name} \xB7 Your MuJoCo render`;
+      report("Your MuJoCo render is ready.");
     } catch (error) {
-      report(error.message, true);
-      return false;
+      if (requestedVersion === editVersion) report(timeout?.aborted ? "Render timed out." : error.message, true);
+    } finally {
+      rendering = false;
+      $("render-program").disabled = !renderReady;
     }
+  }
+  function setProgram(source, message) {
+    compilePreview(source, robotSelect.value);
+    editor.value = source;
+    editVersion++;
+    report(message);
   }
   function applyStyle(style) {
     try {
       const updated = applyPreset(editor.value, robotSelect.value, style);
-      render(updated, { updateEditor: true, message: style === "angrier" ? "Applied a sharper motion preset." : "Increased speed and shortened pauses." });
+      setProgram(updated, style === "angrier" ? "Applied a sharper motion preset." : "Increased speed and shortened pauses.");
+      if (renderReady) render(updated);
     } catch (error) {
       report(error.message, true);
     }
@@ -1282,10 +1148,8 @@
         report("The program changed during the request. Your current edit was kept.");
         return;
       }
-      render(result.program, {
-        updateEditor: true,
-        message: previous ? "Revised and rendered." : "Generated and rendered."
-      });
+      setProgram(result.program, previous ? "Revised the Motion Program." : "Generated a Motion Program.");
+      if (renderReady) render(result.program);
     } catch (error) {
       report(error.name === "TimeoutError" ? "Generation timed out. The current program is still available." : error.message, true);
     } finally {
@@ -1329,14 +1193,19 @@
     const cue = EXAMPLES.find((row) => row.id === gestureSelect.value);
     const robot = robotSelect.value;
     $("gesture-request").value = cue.meaning;
-    render(cue.programs[robot], { play: false, updateEditor: true });
-    const gif = recorded.querySelector("img");
-    recorded.hidden = cue.id !== "beckon_come_here";
-    recorded.open = false;
-    gif.removeAttribute("src");
-    if (!recorded.hidden) {
-      gif.src = `assets/demos/${robotMediaName[robot]}-beckon_come_here.gif`;
-      gif.alt = `Original Beckon on ${ROBOTS[robot].name} rendered in MuJoCo`;
+    setProgram(cue.programs[robot], "Example loaded.");
+    if (renderedUrl) {
+      URL.revokeObjectURL(renderedUrl);
+      renderedUrl = void 0;
+    }
+    if (cue.id === "beckon_come_here") {
+      preview.src = `assets/demos/${robotMediaName[robot]}-beckon_come_here.gif`;
+      preview.alt = `Recorded ${ROBOTS[robot].name} Beckon in MuJoCo`;
+      preview.hidden = false;
+      $("preview-caption").textContent = `${ROBOTS[robot].name} \xB7 Recorded MuJoCo example`;
+    } else {
+      preview.hidden = true;
+      $("preview-caption").textContent = `${ROBOTS[robot].name} \xB7 ${cue.label}`;
     }
   }
   robotSelect.addEventListener("change", loadExample);
@@ -1347,14 +1216,24 @@
   document.querySelectorAll("[data-style]").forEach((button) => {
     button.addEventListener("click", () => applyStyle(button.dataset.style));
   });
-  scrubber.addEventListener("input", () => {
-    cancelAnimationFrame(frameRequest);
-    seek(Number(scrubber.value) / 1e3);
-  });
-  reducedMotion.addEventListener("change", () => {
-    if (reducedMotion.matches) cancelAnimationFrame(frameRequest);
-  });
   loadExample();
+  async function checkRenderer() {
+    if (!["localhost", "127.0.0.1"].includes(location.hostname)) {
+      $("render-program").disabled = true;
+      return;
+    }
+    try {
+      const response = await fetch("/api/render/status", { signal: AbortSignal.timeout(2500) });
+      if (response.ok && (await response.json()).renderer === "MuJoCo") {
+        renderReady = true;
+        $("render-program").disabled = false;
+        renderAvailability.textContent = "Local MuJoCo renderer connected.";
+      }
+    } catch {
+    }
+  }
+  $("render-program").disabled = true;
+  checkRenderer();
   async function configureAI() {
     try {
       if (endpoint) {
@@ -1377,50 +1256,49 @@
   var walkthroughSteps = [...$("walkthrough-steps").children];
   var walkthroughProgress = $("walkthrough-progress");
   var walkthroughSpeed = $("walkthrough-speed");
-  var walkthroughRobot = $("walkthrough-body");
+  var walkthroughRobot = $("walkthrough-robot");
   var replayWalkthrough = $("replay-walkthrough");
   var originalBeckon = EXAMPLES.find((cue) => cue.id === "beckon_come_here").programs.humanoid;
   var fasterBeckon = applyPreset(originalBeckon, "humanoid", "faster");
-  var originalFrames = compilePreview(originalBeckon, "humanoid");
-  var fasterFrames = compilePreview(fasterBeckon, "humanoid");
   var fasterSpeed = fasterBeckon.match(/spd=([\d.]+)/)?.[1];
   var walkthroughFrame = 0;
-  function showWalkthrough(step, frames2, fraction, progress) {
+  function showWalkthrough(step, progress) {
     walkthroughProgress.value = progress;
     walkthroughSpeed.textContent = step === 0 ? "spd=3.5" : `spd=${fasterSpeed}`;
     walkthroughSteps.forEach((item, index) => {
       if (index === step) item.setAttribute("aria-current", "step");
       else item.removeAttribute("aria-current");
     });
-    drawRobot(walkthroughRobot, poseAt(frames2, fraction), "humanoid", [210, 216]);
+    const clip = step === 2 ? "g1-beckon-faster.gif" : "g1-beckon_come_here.gif";
+    if (!walkthroughRobot.getAttribute("src").endsWith(clip)) {
+      walkthroughRobot.src = `assets/demos/${clip}`;
+      walkthroughRobot.alt = step === 2 ? "Unitree G1 beckoning faster in MuJoCo" : "Original Unitree G1 Beckon in MuJoCo";
+    }
   }
   function runWalkthrough() {
     cancelAnimationFrame(walkthroughFrame);
     if (reducedMotion.matches) {
-      showWalkthrough(2, fasterFrames, 0.65, 1);
+      showWalkthrough(2, 1);
       return;
     }
-    const firstLength = originalFrames.at(-1).time * 1e3;
-    const revisedLength = fasterFrames.at(-1).time * 1e3;
-    const editTime = 1800 + firstLength;
-    const revisedStart = editTime + 1350;
-    const complete = revisedStart + revisedLength + 450;
+    const complete = 7400;
     const start = performance.now();
-    let last = 0;
+    let previousStep = -1;
     function tick(now) {
       const elapsed = now - start;
-      if (now - last > 31 || elapsed >= complete) {
-        const step = elapsed < editTime ? 0 : elapsed < revisedStart ? 1 : 2;
-        const firstPose = Math.max(0, Math.min(1, (elapsed - 1e3) / firstLength));
-        const nextPose = Math.max(0, Math.min(1, (elapsed - revisedStart) / revisedLength));
-        showWalkthrough(step, step === 0 ? originalFrames : fasterFrames, step === 0 ? firstPose : nextPose, Math.min(1, elapsed / complete));
-        last = now;
+      const step = elapsed < 2650 ? 0 : elapsed < 3900 ? 1 : 2;
+      const progress = Math.min(1, elapsed / complete);
+      if (step !== previousStep) {
+        showWalkthrough(step, progress);
+        previousStep = step;
+      } else {
+        walkthroughProgress.value = progress;
       }
       if (elapsed < complete) walkthroughFrame = requestAnimationFrame(tick);
     }
     walkthroughFrame = requestAnimationFrame(tick);
   }
-  showWalkthrough(0, originalFrames, 0.4, 0);
+  showWalkthrough(0, 0);
   replayWalkthrough.hidden = false;
   replayWalkthrough.addEventListener("click", runWalkthrough);
   if (!reducedMotion.matches && "IntersectionObserver" in window) {

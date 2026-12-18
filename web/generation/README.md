@@ -26,3 +26,30 @@ npx wrangler deploy --config web/generation/wrangler.toml
 Add `<meta name="motion-api" content="https://YOUR-WORKER.workers.dev/generate">` in the head of `docs/index.html` and deploy the site. The API key belongs in the Worker’s secret store. The HTML contains only the public endpoint URL. When the service is configured, natural-language requests and any program submitted for revision are sent to the service. Manual edits and presets stay in the browser.
 
 For physics-faithful 3D, use a separate Python render queue with cached, bounded jobs. The static site can continue providing instant previews while the optional worker renders selected outputs.
+
+## Render edits locally in MuJoCo
+
+Use the project’s MuJoCo Python environment and robot assets described in
+[REPRODUCIBILITY.md](../../REPRODUCIBILITY.md). Node.js validates the browser grammar
+before the local service passes a program to the existing Python compiler and
+robot renderer. From the repository root:
+
+```sh
+python -m web.generation.render_local --port 8770
+```
+
+Open `http://127.0.0.1:8770/#playground`, choose a robot, and select
+**Render in MuJoCo**. The local service uses the actual G1, TIAGo, IIWA,
+Stretch, and Roomba assets. It serves one render at a time with a 60-second
+render limit. The G1 renderer expects the neighboring `unitree_rl_mjlab`
+workspace. The default graphics backend is GLFW on macOS and OSMesa on Linux.
+Linux needs a working Mesa installation. AI authoring and rendering are
+independent, so editing and rendering locally work without an LLM key.
+
+For a public deployment, keep GitHub Pages for the site and run the renderer in
+a separate CPU container. Start with Cloud Run and test the same five robots
+under Linux with Mesa/OSMesa. Package all licensed robot assets with pinned
+dependencies. Use an authenticated API with per-user rate limits, a bounded
+queue, and cache renders by robot, program, and renderer version. A production
+API can return a job ID and store the completed GIF in Cloud Storage. The local
+HTTP server binds to loopback and serves the development workflow.
