@@ -123,16 +123,29 @@ img { display: block; max-width: 100%; height: auto; }
 .paper-figure figcaption, .source-detail figcaption { padding-top: .65rem; color: var(--muted); font: .84rem/1.5 var(--sans); }
 .attribute-story { background: #f7faff; border: 1px solid var(--line); padding: clamp(.65rem, 2vw, 1.25rem); }
 .attribute-grid { display: grid; grid-template-columns: minmax(0, 540px) minmax(0, 200px); justify-content: center; align-items: center; gap: 1.2rem; }
+.orientation { --attribute-bg: #d9eaff; --attribute-border: #709fd1; --attribute-ink: #184d84; }
+.location { --attribute-bg: #ede2fa; --attribute-border: #a187c1; --attribute-ink: #603782; }
+.movement { --attribute-bg: #d8f1e9; --attribute-border: #69a893; --attribute-ink: #155d4c; }
+.attribute-badge {
+  display: inline-block;
+  padding: .13em .54em;
+  border: 1px solid var(--attribute-border);
+  border-radius: .45em;
+  background: var(--attribute-bg);
+  color: var(--attribute-ink);
+  font: 700 .82em/1.3 var(--sans);
+  white-space: nowrap;
+}
 .venn-board { position: relative; aspect-ratio: 500 / 329; min-width: 0; }
 .venn-sets { position: absolute; width: 100%; height: 100%; inset: 0; }
-.venn-sets ellipse { opacity: .58; stroke-width: 2; transition: opacity .6s ease, transform .6s ease; transform-box: fill-box; transform-origin: center; }
-.venn-sets text { text-anchor: middle; font: 700 17px var(--sans); transition: opacity .6s ease; }
+.venn-sets ellipse { fill: var(--attribute-bg); stroke: var(--attribute-ink); opacity: .58; stroke-width: 2; transition: opacity .6s ease, transform .6s ease; transform-box: fill-box; transform-origin: center; }
+.venn-label { position: absolute; left: var(--px); top: var(--py); transform: translate(-50%, -50%); font-size: clamp(.58rem, 1.5vw, .86rem); transition: opacity .55s ease, transform .55s ease; }
 .venn-board :is(a, .venn-center) { position: absolute; left: var(--px); top: var(--py); transform: translate(-50%, -50%); white-space: nowrap; text-decoration: none;
   background: #ffffffeb; color: var(--ink); border: 1px solid #a5b8cb; padding: .25rem .4rem; font: 650 clamp(.62rem, 1.5vw, .82rem)/1.3 var(--sans); transition: opacity .55s ease, transform .55s ease; }
 .venn-board a:hover, .venn-board a:focus-visible { background: var(--ink); color: white; border-color: var(--ink); }
 .venn-board .layer-hidden { opacity: 0; pointer-events: none; }
 .venn-board ellipse.layer-hidden { transform: scale(.84); }
-.venn-board :is(a, .venn-center).layer-hidden { transform: translate(-50%, calc(-50% + 9px)); }
+.venn-board :is(a, .venn-center, .venn-label).layer-hidden { transform: translate(-50%, calc(-50% + 9px)); }
 .attribute-example { min-width: 0; transition: opacity .45s ease; }
 .attribute-example.layer-hidden { opacity: 0; }
 .venn-center { background: #24364a !important; color: white !important; }
@@ -150,7 +163,8 @@ img { display: block; max-width: 100%; height: auto; }
 .morphology-clips .robot-card { position: relative; }
 .cue-rating { position: absolute; top: .5rem; right: .4rem; padding: .19rem .42rem; border-radius: .22rem; background: #f0faf5; color: #176343; font: 650 .69rem/1.25 var(--sans); box-shadow: 0 1px 3px #0002; }
 .cue-rating.bad { background: #fff2ef; color: #982c23; }
-.failure-case > p.failure-tag { display: inline-block; margin-bottom: .5rem; padding: .23rem .45rem; background: #fbe8e6; border-left: 3px solid #b93535; color: #8e2323; font: 700 .75rem/1.35 var(--sans); }
+.failure-case > p.failure-tag { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .32rem; margin-bottom: .5rem; padding: .23rem .45rem; background: #fbe8e6; border-left: 3px solid #b93535; color: #8e2323; font: 700 .75rem/1.35 var(--sans); }
+.failure-tag .attribute-badge { font-size: 1em; }
 .failure-robot { font: 650 .78rem/1.4 var(--sans); }
 .attribute-note { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .5rem; }
 .attribute-note p { flex-basis: min(100%, 30rem); }
@@ -172,7 +186,7 @@ img { display: block; max-width: 100%; height: auto; }
   .plot-playing .plot-value { animation: appear 380ms calc(350ms + var(--group) * 85ms) both; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .venn-board :is(a, .venn-center), .venn-sets :is(ellipse, text) { transition: none; }
+  .venn-board :is(a, .venn-center, .venn-label), .venn-sets ellipse { transition: none; }
 }
 @keyframes grow-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 .playground-selectors { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin-bottom: .8rem; }
